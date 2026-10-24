@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jährliche Unterweisung – Unterschriftenliste</title>
+<style>
+:root{
+  --blue:#1a4fa8;--blue-l:#2e75cc;--blue-d:#0d2d80;--blue-xl:#e8f0fb;
+  --navy:#16243f;--ink:#1a2330;--muted:#5a6a7a;--line:#e3e8f0;
+  --safety:#f07920;--white:#fff;--bg:#f7f9fb;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{text-decoration:none;color:inherit}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 24px}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:80px;gap:16px}
+.nav-logo img{height:56px;object-fit:contain}
+.nav-back{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);border:1.5px solid var(--line);background:#fff;transition:all .15s}
+.nav-back:hover{color:var(--ink);border-color:var(--navy)}
+
+.page{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+.page-label{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+.page-title{font-size:clamp(22px,4vw,32px);font-weight:800;color:var(--navy);margin-bottom:8px}
+.page-sub{font-size:14.5px;color:var(--muted);margin-bottom:28px}
+
+.card{background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:28px}
+.field-row{display:flex;gap:10px;margin-bottom:6px}
+.field-row input{flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;font-family:inherit}
+.field-row input:focus{outline:none;border-color:var(--blue)}
+.btn{padding:12px 22px;border-radius:10px;font-size:14.5px;font-weight:700;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-primary:disabled{opacity:.5;cursor:default}
+.btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--muted)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-bottom:0}
+.error-box{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:10px;padding:12px 16px;font-size:14px;margin-top:14px}
+
+.session-info{background:var(--blue-xl);border-radius:12px;padding:16px 20px;margin-bottom:22px}
+.session-info .firma{font-size:16px;font-weight:800;color:var(--navy)}
+.session-info .meta{font-size:13px;color:var(--muted);margin-top:2px}
+
+.teilnehmer-row{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;transition:border-color .15s}
+.teilnehmer-row.signed{border-color:#22c55e;background:#f0fdf4}
+.tn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tn-name{font-size:15px;font-weight:700;color:var(--navy)}
+.tn-geb{font-size:13px;color:var(--muted)}
+.tn-status{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px}
+.tn-status.open{background:#fef9e7;color:#b7770d}
+.tn-status.done{background:#dcfce7;color:#15803d}
+
+.sign-pad-box{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;position:relative;background:#fafbfc;margin-top:14px}
+.sign-pad-box canvas{display:block;width:100%;height:130px;touch-action:none}
+.sign-actions{display:flex;gap:10px;margin-top:10px}
+
+.submit-bar{margin-top:24px;text-align:center}
+.progress-text{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+
+.empty-state{text-align:center;color:var(--muted);font-size:14px;padding:20px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <img src="logos/logo_haupt_transparent.png" alt="ProDrive Akademie Niederbayern">
+    </a>
+    <a class="nav-back" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-label">Jährliche Unterweisung</div>
+  <h1 class="page-title">Unterschriftenliste</h1>
+  <p class="page-sub">Registrierungsnummer der Buchung eingeben, um die Teilnehmerliste zu laden. Jeder Teilnehmer unterschreibt direkt auf diesem Gerät.</p>
+
+  <div class="card">
+    <div id="loadSection">
+      <div style="margin-bottom:20px">
+        <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Unternehmen suchen</label>
+        <input type="text" id="firmaSuche" placeholder="Firmenname eingeben…" autocomplete="off" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;font-family:inherit">
+        <div id="firmaErgebnisse" style="margin-top:8px"></div>
+        <div class="hint" id="firmenListeStatus" style="margin-top:6px">Firmenverzeichnis wird geladen…</div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--line);margin:20px 0">
+
+      <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Oder direkt per Registrierungsnummer</label>
+      <div class="field-row">
+        <input type="text" id="regnrInput" placeholder="z. B. U-001" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();ladeListe();}">
+        <button class="btn btn-primary" id="loadBtn" onclick="ladeListe()">Liste laden</button>
+      </div>
+      <p class="hint">Die Unternehmens-ID steht in der Buchungsbestätigung und bleibt für dieses Unternehmen dauerhaft gleich.</p>
+      <div class="error-box" id="loadError" style="display:none"></div>
+    </div>
+
+    <div id="listeSection" style="display:none">
+      <div class="session-info">
+        <div class="firma" id="infoFirma"></div>
+        <div class="meta" id="infoMeta"></div>
+      </div>
+
+      <div id="teilnehmerListe"></div>
+
+      <div class="submit-bar">
+        <div class="progress-text" id="progressText"></div>
+        <button class="btn btn-primary" id="abschliessenBtn" onclick="listeSpeichern()">Speichern</button>
+        <p class="hint" id="abschlussHint" style="margin-top:10px"></p>
+      </div>
+      <div class="error-box" id="submitError" style="display:none"></div>
+      <div id="successMsg" style="display:none;text-align:center;padding:16px 0 4px;font-size:14px;font-weight:700;color:#15803d"></div>
+
+      <div style="text-align:center;margin-top:18px">
+        <button class="btn btn-outline" onclick="zurueckZurSuche()">← Andere Firma / Liste öffnen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Flow-URLs (Unterweisung_Firmenverzeichnis / Unterweisung_Liste_Abrufen / UNTERWEISUNG_SPEICHERN_URL) ──
+// UNTERWEISUNG_FIRMEN_URL: POST {} → { unternehmen: [{unternehmens_id, firma}, ...] }
+// UNTERWEISUNG_ABRUFEN_URL: POST { unternehmens_id } → { firma, datum, teilnehmer: [{nachname, vorname, geburtsdatum, status}, ...] }
+//   status je Teilnehmer: 'offen' | 'unterschrieben' | 'entschuldigt'
+// UNTERWEISUNG_SPEICHERN_URL: POST { unternehmens_id, firma, datum, teilnehmer: [{nachname, vorname, geburtsdatum, status, unterschrift_base64}, ...] }
+//   Der Flow legt eine Rechnungszeile in Zahlungen an, sobald wirklich alle Teilnehmer 'unterschrieben' sind
+//   (Status 'offen' oder 'entschuldigt' blockiert die Rechnung weiterhin).
+var UNTERWEISUNG_FIRMEN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/11/workflows/8e388ca32816427c8ca399b033a07626/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=SbAjq8ZAcl16P_cA74sVOYOVO_LJg7-qZPe06tN3kdc';
+var UNTERWEISUNG_ABRUFEN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/27/workflows/cadfec6b8bcc4e6dbeceb7ad99386c48/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=FXxhsGsho5o7p55hzrNClzA1SAxTX7Ir6jUHaIOLyto';
+var UNTERWEISUNG_SPEICHERN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/a414fb57d0a8428fa6994924d3ad73a5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=IgOU5fNV0BxQ1IDqiL15F3LYzUhh2BFD9AjI_astlQ0';
+
+// ── Trainer-Zugangsprüfung ──
+(function(){
+  var trainerAuth = null;
+  try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(!trainerAuth || !trainerAuth.name){
+    window.location.href = 'trainerbereich.html';
+  }
+})();
+
+var aktuelleFirma = '', aktuellesDatum = '', aktuelleRegnr = '';
+var teilnehmer = []; // { nachname, vorname, geburtsdatum, status:'offen'|'unterschrieben'|'entschuldigt', unterschrift: null|dataUrl }
+var sigPads = {};
+var alleFirmen = [];
+
+var params = new URLSearchParams(window.location.search);
+var urlRegnr = params.get('regnr');
+if(urlRegnr){ document.getElementById('regnrInput').value = urlRegnr; }
+
+// ── Firmenverzeichnis laden + durchsuchbar machen ──
+(async function ladeFirmenverzeichnis(){
+  var statusEl = document.getElementById('firmenListeStatus');
+  try{
+    var res = await fetch(UNTERWEISUNG_FIRMEN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var data = await res.json();
+    alleFirmen = (data && data.unternehmen) ? data.unternehmen : [];
+    statusEl.textContent = alleFirmen.length ? '' : 'Noch keine Unternehmen erfasst.';
+  }catch(e){
+    statusEl.textContent = 'Firmenverzeichnis konnte nicht geladen werden — Suche nach Registrierungsnummer weiterhin möglich.';
+  }
+})();
+
+document.getElementById('firmaSuche').addEventListener('input', function(){
+  var q = this.value.trim().toLowerCase();
+  var box = document.getElementById('firmaErgebnisse');
+  if(!q){ box.innerHTML = ''; return; }
+  var treffer = alleFirmen.filter(function(f){ return f.firma.toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+  box.innerHTML = treffer.map(function(f){
+    return '<div class="teilnehmer-row" style="cursor:pointer;padding:10px 14px;margin-bottom:6px" onclick="ladeListe(\'' + f.unternehmens_id + '\')">' +
+      '<span class="tn-name">' + f.firma + '</span> <span class="tn-geb">(' + f.unternehmens_id + ')</span>' +
+    '</div>';
+  }).join('') || '<div class="hint">Keine Treffer.</div>';
+});
+
+async function ladeListe(idFromSearch){
+  var regnr = idFromSearch || document.getElementById('regnrInput').value.trim();
+  var errEl = document.getElementById('loadError');
+  errEl.style.display = 'none';
+  if(!regnr){
+    errEl.textContent = 'Bitte eine Registrierungsnummer eingeben oder ein Unternehmen auswählen.';
+    errEl.style.display = 'block';
+    return;
+  }
+  var btn = document.getElementById('loadBtn');
+  btn.disabled = true; btn.textContent = 'Lädt…';
+  try{
+    var res = await fetch(UNTERWEISUNG_ABRUFEN_URL, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ unternehmens_id: regnr })
+    });
+    var data = await res.json();
+    if(!data || !data.teilnehmer || !data.teilnehmer.length){
+      errEl.textContent = 'Zu dieser Registrierungsnummer wurde keine Teilnehmerliste gefunden.';
+      errEl.style.display = 'block';
+      return;
+    }
+    aktuelleRegnr = regnr;
+    aktuelleFirma = data.firma || '';
+    aktuellesDatum = data.datum || '';
+    teilnehmer = data.teilnehmer.map(function(t){
+      return { nachname: t.nachname, vorname: t.vorname, geburtsdatum: t.geburtsdatum, status: t.status || 'offen', unterschrift: null };
+    });
+    zeigeListe();
+  }catch(e){
+    errEl.textContent = 'Verbindungsfehler. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Liste laden';
+  }
+}
+
+function zurueckZurSuche(){
+  document.getElementById('loadSection').style.display = 'block';
+  document.getElementById('listeSection').style.display = 'none';
+  document.getElementById('successMsg').style.display = 'none';
+  document.getElementById('regnrInput').value = '';
+  document.getElementById('firmaSuche').value = '';
+  document.getElementById('firmaErgebnisse').innerHTML = '';
+}
+
+function zeigeListe(){
+  document.getElementById('loadSection').style.display = 'none';
+  document.getElementById('listeSection').style.display = 'block';
+  document.getElementById('successMsg').style.display = 'none';
+  document.getElementById('infoFirma').textContent = aktuelleFirma;
+  document.getElementById('infoMeta').textContent = 'Registrierungsnummer ' + aktuelleRegnr + (aktuellesDatum ? ' · ' + aktuellesDatum : '');
+  renderTeilnehmer();
+}
+
+function renderTeilnehmer(){
+  var html = teilnehmer.map(function(t, i){
+    var statusLabel = { offen:'Offen', unterschrieben:'✓ Unterschrieben', entschuldigt:'Entschuldigt' }[t.status];
+    var statusClass = t.status === 'offen' ? 'open' : 'done';
+    var rowClass = t.status === 'unterschrieben' ? ' signed' : (t.status === 'entschuldigt' ? ' signed' : '');
+    return '<div class="teilnehmer-row' + rowClass + '" id="tn-row-' + i + '">' +
+      '<div class="tn-top">' +
+        '<div>' +
+          '<div class="tn-name">' + t.nachname + ', ' + t.vorname + '</div>' +
+          '<div class="tn-geb">geb. ' + t.geburtsdatum + '</div>' +
+        '</div>' +
+        '<div class="tn-status ' + statusClass + '">' + statusLabel + '</div>' +
+      '</div>' +
+      (t.status !== 'offen' ? (
+        '<div style="margin-top:10px"><button class="btn btn-outline" onclick="zuruecksetzen(' + i + ')">Zurücksetzen</button></div>'
+      ) :
+        '<div style="margin-top:12px">' +
+          '<button class="btn btn-outline" onclick="oeffneSigFeld(' + i + ')" id="tn-btn-' + i + '">Jetzt unterschreiben</button> ' +
+          '<button class="btn btn-outline" onclick="alsEntschuldigtMarkieren(' + i + ')">Entschuldigt (Urlaub/Krankheit)</button>' +
+          '<div class="sign-pad-box" id="tn-pad-wrap-' + i + '" style="display:none">' +
+            '<canvas id="tn-canvas-' + i + '"></canvas>' +
+          '</div>' +
+          '<div class="sign-actions" id="tn-actions-' + i + '" style="display:none">' +
+            '<button class="btn btn-outline" onclick="clearTnSig(' + i + ')">Löschen</button>' +
+            '<button class="btn btn-primary" onclick="speichereTnSig(' + i + ')">Unterschrift übernehmen</button>' +
+          '</div>' +
+        '</div>'
+      ) +
+    '</div>';
+  }).join('');
+  document.getElementById('teilnehmerListe').innerHTML = html || '<div class="empty-state">Keine Teilnehmer gefunden.</div>';
+  updateProgress();
+}
+
+function alsEntschuldigtMarkieren(i){
+  teilnehmer[i].status = 'entschuldigt';
+  teilnehmer[i].unterschrift = null;
+  renderTeilnehmer();
+}
+function zuruecksetzen(i){
+  teilnehmer[i].status = 'offen';
+  teilnehmer[i].unterschrift = null;
+  renderTeilnehmer();
+}
+
+function oeffneSigFeld(i){
+  document.getElementById('tn-btn-' + i).style.display = 'none';
+  document.getElementById('tn-pad-wrap-' + i).style.display = 'block';
+  document.getElementById('tn-actions-' + i).style.display = 'flex';
+  initSigPad('tn-canvas-' + i);
+}
+
+function initSigPad(id){
+  var canvas = document.getElementById(id);
+  if(sigPads[id] === canvas) return;
+  var ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  var ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.strokeStyle = '#16243f';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  var drawing = false, last = null;
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    return {x: e.clientX - r.left, y: e.clientY - r.top};
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!drawing) return;
+    var p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    canvas.addEventListener(ev, function(){ drawing = false; });
+  });
+  sigPads[id] = canvas;
+}
+function clearTnSig(i){
+  var id = 'tn-canvas-' + i;
+  var canvas = document.getElementById(id);
+  var ctx = canvas.getContext('2d');
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.restore();
+}
+function sigIsEmpty(id){
+  var canvas = document.getElementById(id);
+  var ctx = canvas.getContext('2d');
+  var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  for(var k = 3; k < data.length; k += 4){ if(data[k] !== 0) return false; }
+  return true;
+}
+function speichereTnSig(i){
+  var id = 'tn-canvas-' + i;
+  if(sigIsEmpty(id)){
+    alert('Bitte erst unterschreiben, bevor Sie übernehmen.');
+    return;
+  }
+  teilnehmer[i].unterschrift = document.getElementById(id).toDataURL('image/png');
+  teilnehmer[i].status = 'unterschrieben';
+  renderTeilnehmer();
+}
+
+function updateProgress(){
+  var gesamt = teilnehmer.length;
+  var offen = teilnehmer.filter(function(t){ return t.status === 'offen'; }).length;
+  var unterschrieben = teilnehmer.filter(function(t){ return t.status === 'unterschrieben'; }).length;
+  var entschuldigt = teilnehmer.filter(function(t){ return t.status === 'entschuldigt'; }).length;
+  document.getElementById('progressText').textContent =
+    unterschrieben + ' unterschrieben · ' + entschuldigt + ' entschuldigt · ' + offen + ' noch offen (von ' + gesamt + ')';
+  document.getElementById('abschlussHint').textContent = unterschrieben === gesamt
+    ? 'Alle Teilnehmer haben unterschrieben — beim Speichern wird die Rechnung erstellt.'
+    : 'Sie können auch mit offenen oder entschuldigten Teilnehmern zwischenspeichern und die Liste später erneut öffnen (z. B. bei Urlaub/Krankheit). Die Rechnung entsteht erst, wenn wirklich alle unterschrieben haben.';
+}
+
+async function listeSpeichern(){
+  var errEl = document.getElementById('submitError');
+  errEl.style.display = 'none';
+  var btn = document.getElementById('abschliessenBtn');
+  btn.disabled = true; btn.textContent = 'Wird gespeichert…';
+  try{
+    await fetch(UNTERWEISUNG_SPEICHERN_URL, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        unternehmens_id: aktuelleRegnr,
+        firma: aktuelleFirma,
+        datum: aktuellesDatum,
+        teilnehmer: teilnehmer.map(function(t){
+          return { nachname: t.nachname, vorname: t.vorname, geburtsdatum: t.geburtsdatum, status: t.status, unterschrift_base64: t.unterschrift };
+        })
+      })
+    });
+    var alleUnterschrieben = teilnehmer.every(function(t){ return t.status === 'unterschrieben'; });
+    var successEl = document.getElementById('successMsg');
+    successEl.textContent = alleUnterschrieben
+      ? '✅ Gespeichert — alle Teilnehmer haben unterschrieben, die Rechnung für ' + aktuelleFirma + ' wurde erstellt.'
+      : '✅ Zwischenstand gespeichert. Sie können diese Liste jederzeit über die Registrierungsnummer ' + aktuelleRegnr + ' wieder öffnen.';
+    successEl.style.display = 'block';
+  }catch(e){
+    errEl.textContent = 'Verbindungsfehler beim Speichern. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Speichern';
+  }
+}
+</script>
+<script defer src="schriftgroesse.js"></script>
+<script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

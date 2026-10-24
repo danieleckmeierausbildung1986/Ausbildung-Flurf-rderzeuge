@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wissens-Assistent – ProDrive Akademie Niederbayern</title>
+<style>
+:root{
+  --blue:#1a4fa8;--blue-l:#2e75cc;--blue-d:#0d2d80;--blue-xl:#e8f0fb;
+  --navy:#16243f;--ink:#1a2330;--muted:#5a6a7a;--line:#e3e8f0;--bg:#f7f9fb;
+  --amber:#a8660a;--amber-xl:#fdf1de;
+  --teal:#0f7a6b;--teal-xl:#e3f5f1;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{text-decoration:none;color:inherit}
+
+nav{
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:0 24px;
+}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:90px;gap:16px}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.nav-back{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;
+  font-size:14px;font-weight:600;color:var(--muted);border:1.5px solid var(--line);background:#fff;
+}
+.nav-back:hover{color:var(--ink);border-color:var(--navy)}
+
+.page{max-width:760px;margin:0 auto;padding:48px 24px 80px}
+.page-head{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.page-head img{width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow-sm);flex-shrink:0}
+.page-label{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.page-title{font-size:clamp(24px,4vw,34px);font-weight:800;color:var(--navy)}
+.page-sub{font-size:15px;color:var(--muted);margin:16px 0 32px}
+
+.card{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:26px}
+
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+
+.topic-picker{display:flex;gap:10px;flex-wrap:wrap}
+.topic-switch-link{
+  display:block;margin-top:10px;background:none;border:none;padding:0;
+  color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;font-family:inherit;
+}
+.topic-btn{
+  flex:1;min-width:200px;padding:14px;border-radius:12px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;text-align:center;
+}
+.topic-btn:hover{border-color:var(--blue-l)}
+.topic-btn.active{border-color:var(--blue);background:#fff;color:var(--blue-d);box-shadow:0 0 0 3px var(--blue-xl)}
+.topic-btn-icon{width:100%;max-width:220px;height:auto;object-fit:contain;flex-shrink:0}
+
+.ta-wrap{position:relative}
+textarea{
+  width:100%;padding:14px 52px 14px 16px;border:2px solid var(--line);border-radius:12px;
+  font-size:15px;font-family:inherit;background:#fafbfc;color:var(--ink);resize:vertical;min-height:100px;
+}
+textarea:focus{outline:none;border-color:var(--blue);background:#fff}
+
+.mic-btn{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;
+}
+.mic-btn:hover{border-color:var(--blue);color:var(--blue)}
+.mic-btn svg{width:17px;height:17px;fill:currentColor}
+.mic-btn.listening{border-color:#dc2626;color:#fff;background:#dc2626;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
+.mic-hint{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:14px}
+
+.ask-btn{
+  width:100%;padding:14px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s;
+}
+.ask-btn:hover{opacity:.9}
+.ask-btn:disabled{opacity:.6;cursor:not-allowed}
+
+.spinner{
+  width:18px;height:18px;border:3px solid rgba(255,255,255,.35);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.err{color:#c0392b;font-size:13px;margin-top:10px;text-align:center;min-height:18px}
+
+.answer-box{
+  margin-top:22px;background:var(--blue-xl);border:1px solid #cddcf4;border-radius:14px;
+  padding:20px 22px;display:none;
+}
+.answer-box .answer-label{font-size:11px;font-weight:700;color:var(--blue-d);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+.answer-box .answer-text{font-size:15px;color:var(--ink)}
+.answer-box .answer-sources{margin-top:14px;font-size:12.5px;color:var(--muted)}
+
+.answer-text .answer-heading{
+  font-size:13.5px;font-weight:800;color:var(--blue-d);text-transform:uppercase;letter-spacing:.4px;
+  border-left:3px solid var(--blue);padding-left:10px;margin:18px 0 8px;
+}
+.answer-text .answer-heading:first-child{margin-top:0}
+.answer-text .answer-p{margin-bottom:10px}
+.answer-text .answer-list{margin:0 0 10px 20px}
+.answer-text .answer-list li{margin-bottom:4px}
+.answer-text .answer-quote{
+  border-left:3px solid #cddcf4;background:#fff;border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:8px 0;color:var(--muted);font-style:italic;
+}
+.answer-text .answer-gap{height:2px}
+.answer-text strong{color:var(--navy)}
+
+.hint{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
+
+.calc-box{border:2px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden;display:none}
+.calc-header{
+  display:flex;align-items:center;justify-content:space-between;padding:18px 22px;
+  background:#fafbfc;cursor:pointer;font-size:16.5px;font-weight:700;color:var(--navy);
+}
+.calc-header:hover{background:var(--blue-xl)}
+.calc-toggle{color:var(--muted);transition:transform .15s;font-size:18px}
+.calc-toggle.open{transform:rotate(180deg)}
+.calc-body{padding:22px 22px 26px;border-top:1px solid var(--line)}
+.calc-body .fld label{font-size:12.5px}
+.calc-body .fld input,.calc-body select{
+  width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:12px;
+  font-size:17px;font-family:inherit;background:#fafbfc;color:var(--ink);
+}
+.calc-body .fld input:focus,.calc-body select:focus{outline:none;border-color:var(--blue);background:#fff}
+.calc-body select{
+  appearance:none;cursor:pointer;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="9" viewBox="0 0 14 9"><path d="M1 1l6 6 6-6" stroke="%235a6a7a" stroke-width="2" fill="none" fill-rule="evenodd"/></svg>');
+  background-repeat:no-repeat;background-position:right 16px center;padding-right:40px;
+}
+.calc-result{
+  margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+}
+.calc-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 18px;font-size:15.5px;color:var(--ink);border-bottom:1px solid var(--line);background:#fff;
+}
+.calc-row:last-child{border-bottom:none}
+.calc-row span:first-child{color:var(--muted)}
+.calc-row span:last-child{font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy);font-size:16.5px}
+.calc-row.calc-base{background:var(--blue-xl)}
+.calc-row.calc-base span:first-child{color:var(--blue-d);font-weight:700}
+.calc-row.calc-base span:last-child{color:var(--blue-d)}
+.calc-hint{font-size:13.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+.calc-sub{margin-top:16px;padding:16px 18px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--navy);background:#fafbfc}
+.calc-sub:first-child{margin-top:0}
+.calc-sub.type-zurr{border-left-color:var(--amber);background:var(--amber-xl)}
+.calc-sub.type-direkt{border-left-color:var(--teal);background:var(--teal-xl)}
+.calc-sub-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:14px}
+.calc-sub-header{
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  font-size:15px;font-weight:700;color:var(--navy);
+}
+.calc-sub.type-zurr .calc-sub-header{color:var(--amber)}
+.calc-sub.type-direkt .calc-sub-header{color:var(--teal)}
+.calc-sub-body{margin-top:16px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:4px}
+@media(max-width:560px){.calc-grid{grid-template-columns:1fr}}
+
+.fld label{display:flex;align-items:center;gap:6px}
+.info-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted);
+  color:var(--muted);background:#fff;font-size:10px;font-weight:800;font-style:italic;
+  cursor:pointer;padding:0;line-height:1;font-family:Georgia,'Times New Roman',serif;
+}
+.info-btn:hover,.info-btn.active{border-color:var(--blue);color:var(--blue)}
+.info-text{
+  display:none;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:normal;
+  color:var(--ink);background:var(--blue-xl);border-radius:8px;padding:9px 11px;margin:8px 0;line-height:1.55;
+}
+.info-text.open{display:block}
+
+.calc-sub.locked{opacity:.55}
+.calc-sub.locked .calc-sub-header{cursor:not-allowed}
+.lock-note{font-size:11px;font-weight:600;color:var(--muted);margin-left:8px;display:none}
+.calc-sub.locked .lock-note{display:inline}
+
+footer{text-align:center;padding:24px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:#fff;margin-top:40px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="trainerbereich.html">
+      <img src="logos/logo_haupt_transparent.png" alt="ProDrive Akademie Niederbayern" style="height:80px;object-fit:contain">
+    </a>
+    <a class="nav-back" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-head">
+    <img src="logos/logo_wissensassistent.jpg" alt="Wissens-Assistent">
+    <div>
+      <div class="page-label">Trainerbereich</div>
+      <h1 class="page-title">Wissens-Assistent</h1>
+    </div>
+  </div>
+  <p class="page-sub">Frage zu Vorschriften, Normen oder Gesetzestexten stellen — die Antwort wird aus den hinterlegten Referenzdokumenten gesucht.</p>
+
+  <div class="card">
+    <div class="fld">
+      <label>Themenbereich</label>
+      <div class="topic-picker" id="topicPicker">
+        <button type="button" class="topic-btn active" data-topic="Flurförderzeuge" onclick="waehleThema(this)"><img class="topic-btn-icon" src="logos/logo_flurfoerderzeuge_thema.png" alt="Flurförderzeuge"></button>
+        <button type="button" class="topic-btn" data-topic="LaSi" onclick="waehleThema(this)"><img class="topic-btn-icon" src="logos/logo_ladungssicherung_thema.png" alt="Ladungssicherung"></button>
+      </div>
+      <button type="button" class="topic-switch-link" id="topicSwitchLink" style="display:none" onclick="zeigeBeideThemen()">↔ Anderes Thema wählen</button>
+    </div>
+
+    <div class="calc-box" id="calcBox">
+      <div class="calc-header" onclick="toggleCalc()">
+        <span>🧮 Ladungssicherungsrechner</span>
+        <span class="calc-toggle" id="calcToggleIcon">▾</span>
+      </div>
+      <div class="calc-body" id="calcBody" style="display:none">
+        <div class="calc-sub type-massen">
+          <div class="calc-sub-header" onclick="toggleSubCalc('massen')">
+            <span>Massenkräfte berechnen</span>
+            <span class="calc-toggle" id="massenToggleIcon">▾</span>
+          </div>
+          <div class="calc-sub-body" id="massenBody" style="display:none">
+            <div class="fld" style="margin-bottom:0">
+              <label>Gewicht der Ladung (kg) <button type="button" class="info-btn" onclick="toggleInfo('gewicht',event)">i</button></label>
+              <div class="info-text" id="info-gewicht">Das tatsächliche Gewicht der zu sichernden Ladung laut Lieferschein, Wiegeschein oder Typenschild.</div>
+              <input type="number" id="calcGewicht" placeholder="z.B. 1000" min="0" oninput="berechneLaSi()">
+            </div>
+            <div class="calc-result" id="calcResult" style="display:none">
+              <div class="calc-row calc-base"><span>Gewichtskraft (F<sub>G</sub>)</span><span id="calcFG">–</span></div>
+              <div class="calc-row"><span>Bremsen, nach vorne (0,8 × F<sub>G</sub>)</span><span id="calcBremsen">–</span></div>
+              <div class="calc-row"><span>Beschleunigen, nach hinten (0,5 × F<sub>G</sub>)</span><span id="calcBeschleunigen">–</span></div>
+              <div class="calc-row"><span>Kurvenfahrt / Ausweichen, zur Seite (0,5 × F<sub>G</sub>)</span><span id="calcKurve">–</span></div>
+            </div>
+            <p class="calc-hint">Berechnung der im normalen Fahrbetrieb auftretenden Massenkräfte anhand der Standard-Sicherungsfaktoren. Dient als Orientierungshilfe für die Ladungssicherung — im Zweifel zusätzlich die Originalquelle prüfen.</p>
+          </div>
+        </div>
+
+        <div class="calc-sub type-zurr locked">
+          <div class="calc-sub-header" onclick="toggleSubCalc('zurr')">
+            <span>Anzahl Zurrmittel berechnen (Niederzurren)<span class="lock-note" id="zurrLockNote">🔒 zuerst Gewicht eintragen</span></span>
+            <span class="calc-toggle" id="zurrToggleIcon">▾</span>
+          </div>
+          <div class="calc-sub-body" id="zurrBody" style="display:none">
+          <div class="fld" style="margin-bottom:14px">
+            <label>Zu sichernde Richtung <button type="button" class="info-btn" onclick="toggleInfo('richtungNieder',event)">i</button></label>
+            <div class="info-text" id="info-richtungNieder">Legt fest, welcher Beschleunigungsfaktor (cₓ) verwendet wird — abhängig davon, in welche Richtung die Ladung während der Fahrt am stärksten belastet wird (Bremsen wirkt am stärksten nach vorne).</div>
+            <select id="calcRichtungNieder" onchange="berechneZurrmittel()">
+              <option value="0.8">Bremsen, nach vorne (cₓ = 0,8)</option>
+              <option value="0.5">Beschleunigen, nach hinten (cₓ = 0,5)</option>
+              <option value="0.5">Kurvenfahrt, zur Seite (cₓ = 0,5)</option>
+            </select>
+          </div>
+          <div class="calc-grid">
+            <div class="fld" style="margin-bottom:0">
+              <label>Reibbeiwert μ <button type="button" class="info-btn" onclick="toggleInfo('mu',event)">i</button></label>
+              <div class="info-text" id="info-mu">Der Gleitreibungsbeiwert zwischen Ladung und Ladefläche. Ohne Nachweis (Messung oder Herstellerangabe) ist der Standardwert 0,3 (Holz/Holz, trocken) anzusetzen.</div>
+              <select id="calcMu" onchange="handleMuChange()">
+                <option value="0.2">0,2 – Holz/Metall, glatt &amp; trocken</option>
+                <option value="0.3" selected>0,3 – Holz/Holz, trocken (Standardwert ohne Nachweis)</option>
+                <option value="0.45">0,45 – raue Ladefläche</option>
+                <option value="0.6">0,6 – Antirutschmatte (rutschhemmendes Material)</option>
+                <option value="0.7">0,7 – Hochreibwert-Matte</option>
+                <option value="custom">Eigener Wert…</option>
+              </select>
+              <input type="number" id="calcMuCustom" placeholder="z.B. 0,35" step="0.01" min="0" max="1" style="display:none;margin-top:10px" oninput="berechneZurrmittel(); berechneDirektzurren();">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>Vorspannkraft F<sub>STF</sub> (daN) <button type="button" class="info-btn" onclick="toggleInfo('stf',event)">i</button></label>
+              <div class="info-text" id="info-stf">Die vom Hersteller angegebene Standard-Spannkraft (Normhandkraft) des verwendeten Zurrgurts — steht auf dem Etikett/der Kennzeichnung am Gurt.</div>
+              <input type="number" id="calcStf" placeholder="z.B. 400" min="0" oninput="berechneZurrmittel()">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>Anlegewinkel α (Grad) <button type="button" class="info-btn" onclick="toggleInfo('alpha',event)">i</button></label>
+              <div class="info-text" id="info-alpha">Der vertikale Winkel, in dem der Zurrgurt zur Ladefläche verläuft. 90° bedeutet senkrecht (optimale Wirkung), kleinere Winkel verringern die Wirksamkeit.</div>
+              <input type="number" id="calcAlpha" placeholder="z.B. 90" min="1" max="90" value="90" oninput="berechneZurrmittel()">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>K-Faktor (Vorspannkraftverlust) <button type="button" class="info-btn" onclick="toggleInfo('kfaktor',event)">i</button></label>
+              <div class="info-text" id="info-kfaktor">Sicherheitsfaktor nach VDI 2700:2014 für den Vorspannkraftverlust über die Zeit (z. B. durch Setzen der Ladung, Temperaturschwankungen, Materialrelaxation). Typischer Wert: 1,5 — im Zweifel Originalquelle prüfen.</div>
+              <input type="number" id="calcKfaktor" placeholder="z.B. 1,5" step="0.1" min="1" value="1.5" oninput="berechneZurrmittel()">
+            </div>
+          </div>
+          <div class="calc-result" id="calcZurrResult" style="display:none;margin-top:12px">
+            <div class="calc-row calc-base"><span>Benötigte Anzahl Zurrmittel</span><span id="calcZurrAnzahl">–</span></div>
+          </div>
+          <p class="calc-hint" id="calcZurrHint"></p>
+          </div>
+        </div>
+
+        <div class="calc-sub type-direkt locked">
+          <div class="calc-sub-header" onclick="toggleSubCalc('direkt')">
+            <span>Anzahl Zurrmittel berechnen (Direktzurren / Diagonalzurren)<span class="lock-note" id="direktLockNote">🔒 zuerst Gewicht eintragen</span></span>
+            <span class="calc-toggle" id="direktToggleIcon">▾</span>
+          </div>
+          <div class="calc-sub-body" id="direktBody" style="display:none">
+          <div class="fld" style="margin-bottom:10px">
+            <label>Zu sichernde Richtung <button type="button" class="info-btn" onclick="toggleInfo('richtungDirekt',event)">i</button></label>
+            <div class="info-text" id="info-richtungDirekt">Legt fest, welcher Beschleunigungsfaktor verwendet wird und ob der Horizontalwinkel β als cosβ (Bremsen, längs) oder sinβ (Beschleunigen/Kurvenfahrt, quer) in die Formel eingeht.</div>
+            <select id="calcRichtung" onchange="berechneDirektzurren()">
+              <option value="0.8" data-achse="laengs">Bremsen, nach vorne (cₓ = 0,8)</option>
+              <option value="0.5" data-achse="quer">Beschleunigen, nach hinten (c_y = 0,5)</option>
+              <option value="0.5" data-achse="quer">Kurvenfahrt, zur Seite (c_y = 0,5)</option>
+            </select>
+          </div>
+          <div class="calc-grid">
+            <div class="fld" style="margin-bottom:0">
+              <label>Zulässige Zugkraft LC (daN) <button type="button" class="info-btn" onclick="toggleInfo('lc',event)">i</button></label>
+              <div class="info-text" id="info-lc">Die vom Hersteller angegebene Lashing Capacity (zulässige Zugkraft in Gurtlängsrichtung) des Zurrgurts — steht auf dem Etikett/der Kennzeichnung am Gurt.</div>
+              <input type="number" id="calcLc" placeholder="z.B. 2500" min="0" oninput="berechneDirektzurren()">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>Vertikalwinkel α (Grad) <button type="button" class="info-btn" onclick="toggleInfo('alphaDirekt',event)">i</button></label>
+              <div class="info-text" id="info-alphaDirekt">Der Winkel zwischen Zurrmittel und Ladefläche in der Seitenansicht (von der Seite gesehen).</div>
+              <input type="number" id="calcAlphaDirekt" placeholder="z.B. 45" min="0" max="90" value="45" oninput="berechneDirektzurren()">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>Horizontalwinkel β (Grad) <button type="button" class="info-btn" onclick="toggleInfo('beta',event)">i</button></label>
+              <div class="info-text" id="info-beta">Der Winkel zwischen Zurrmittel und Fahrzeuglängsachse in der Draufsicht (von oben gesehen). 0° bedeutet parallel zur Fahrtrichtung.</div>
+              <input type="number" id="calcBeta" placeholder="z.B. 0" min="0" max="90" value="0" oninput="berechneDirektzurren()">
+            </div>
+            <div class="fld" style="margin-bottom:0">
+              <label>Vertikalfaktor c<sub>z</sub> <button type="button" class="info-btn" onclick="toggleInfo('cz',event)">i</button></label>
+              <div class="info-text" id="info-cz">Faktor für die vertikale Komponente der Ladungssicherung nach VDI 2700:2014. Standardwert i. d. R. 1,0 — im Zweifel Originalquelle prüfen.</div>
+              <input type="number" id="calcCz" placeholder="z.B. 1,0" step="0.1" min="0" value="1" oninput="berechneDirektzurren()">
+            </div>
+          </div>
+          <div class="calc-result" id="calcDirektResult" style="display:none;margin-top:12px">
+            <div class="calc-row calc-base"><span>Benötigte Anzahl Zurrmittel</span><span id="calcDirektAnzahl">–</span></div>
+          </div>
+          <p class="calc-hint" id="calcDirektHint"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fld">
+      <label>Deine Frage</label>
+      <div class="ta-wrap">
+        <textarea id="frageInput" placeholder="z.B. Wer ist für die Ladungssicherung verantwortlich?"></textarea>
+        <button type="button" class="mic-btn" id="micBtn" onclick="toggleSpracheingabe()" title="Frage per Spracheingabe diktieren">
+          <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+        </button>
+      </div>
+      <div class="mic-hint" id="micHint"></div>
+    </div>
+
+    <button class="ask-btn" id="askBtn" onclick="frageStellen()">Jetzt fragen →</button>
+    <div class="err" id="errEl"></div>
+
+    <div class="answer-box" id="answerBox">
+      <div class="answer-label">Antwort</div>
+      <div class="answer-text" id="answerText"></div>
+      <div class="answer-sources" id="answerSources"></div>
+    </div>
+  </div>
+
+  <p class="hint">Der Assistent durchsucht ausschließlich die hinterlegte Trainer-Wissensdatenbank. Bei Unsicherheit im Zweifel zusätzlich die Originalquelle prüfen.</p>
+</div>
+
+<footer>
+  <strong>ProDrive Akademie Niederbayern</strong> &nbsp;·&nbsp; Daniel Eckmeier &nbsp;·&nbsp;
+  Am Schwimmbad 12, 94436 Simbach
+</footer>
+
+<script>
+// ── Antwort-Formatierung: einfaches Markdown in HTML umwandeln ──
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function inlineFormat(str){
+  return str.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+function renderAntwortMarkdown(text){
+  var lines = escapeHtml(text).split(/\r?\n/);
+  var html = '';
+  var inList = false;
+  lines.forEach(function(line){
+    var trimmed = line.trim();
+    var headingMatch = trimmed.match(/^#{1,6}\s+(.*)$/);
+    var bulletMatch = trimmed.match(/^[-*]\s+(.*)$/);
+    var quoteMatch = trimmed.match(/^&gt;\s?(.*)$/);
+
+    if(headingMatch){
+      if(inList){ html += '</ul>'; inList = false; }
+      html += '<div class="answer-heading">' + inlineFormat(headingMatch[1]) + '</div>';
+    } else if(bulletMatch){
+      if(!inList){ html += '<ul class="answer-list">'; inList = true; }
+      html += '<li>' + inlineFormat(bulletMatch[1]) + '</li>';
+    } else if(quoteMatch){
+      if(inList){ html += '</ul>'; inList = false; }
+      html += '<div class="answer-quote">' + inlineFormat(quoteMatch[1]) + '</div>';
+    } else if(trimmed === ''){
+      if(inList){ html += '</ul>'; inList = false; }
+    } else {
+      if(inList){ html += '</ul>'; inList = false; }
+      html += '<p class="answer-p">' + inlineFormat(trimmed) + '</p>';
+    }
+  });
+  if(inList){ html += '</ul>'; }
+  return html;
+}
+
+// ── Zugriffsschutz: nur eingeloggte Trainer ──────────────────────
+var trainerAuth = null;
+try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+if(!trainerAuth || !trainerAuth.name){
+  window.location.replace('trainerbereich.html');
+}
+
+var WISSENSBOT_FRAGE_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/a037220d51ff468a888f3eeeba60e6db/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=gZ72Szl1Ia3_WXpCGo-bb7tqAUnHtgwfhOD1RtmIaNg';
+
+var aktuellesThema = 'Flurförderzeuge';
+
+// ── Spracheingabe ─────────────────────────────────────────────
+var SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+var erkennung = null;
+var hoertZu = false;
+var frageVorSpracheingabe = '';
+
+if(SpeechRecognitionImpl){
+  erkennung = new SpeechRecognitionImpl();
+  erkennung.lang = 'de-DE';
+  erkennung.continuous = true;
+  erkennung.interimResults = true;
+
+  erkennung.onresult = function(event){
+    var endgueltig = '';
+    var zwischen = '';
+    for(var i = 0; i < event.results.length; i++){
+      if(event.results[i].isFinal){ endgueltig += event.results[i][0].transcript; }
+      else { zwischen += event.results[i][0].transcript; }
+    }
+    var trenner = frageVorSpracheingabe && !/\s$/.test(frageVorSpracheingabe) ? ' ' : '';
+    document.getElementById('frageInput').value = frageVorSpracheingabe + trenner + endgueltig + zwischen;
+  };
+
+  erkennung.onerror = function(event){
+    var hintEl = document.getElementById('micHint');
+    if(event.error === 'not-allowed' || event.error === 'service-not-allowed'){
+      hintEl.textContent = 'Mikrofon-Zugriff wurde verweigert. Bitte in den Browser-Einstellungen erlauben.';
+    } else if(event.error === 'no-speech'){
+      hintEl.textContent = '';
+    } else {
+      hintEl.textContent = 'Spracheingabe fehlgeschlagen. Bitte erneut versuchen.';
+    }
+    beendeSpracheingabe();
+  };
+
+  erkennung.onend = function(){
+    beendeSpracheingabe();
+  };
+} else {
+  document.addEventListener('DOMContentLoaded', function(){
+    var micBtn = document.getElementById('micBtn');
+    micBtn.disabled = true;
+    micBtn.style.opacity = '.4';
+    micBtn.style.cursor = 'not-allowed';
+    micBtn.title = 'Spracheingabe wird von diesem Browser nicht unterstützt';
+  });
+}
+
+function beendeSpracheingabe(){
+  hoertZu = false;
+  document.getElementById('micBtn').classList.remove('listening');
+}
+
+function toggleSpracheingabe(){
+  if(!erkennung) return;
+  if(hoertZu){
+    erkennung.stop();
+    return;
+  }
+  frageVorSpracheingabe = document.getElementById('frageInput').value.trim();
+  document.getElementById('micHint').textContent = '';
+  hoertZu = true;
+  document.getElementById('micBtn').classList.add('listening');
+  try{
+    erkennung.start();
+  } catch(e){
+    beendeSpracheingabe();
+  }
+}
+
+function waehleThema(btn){
+  document.querySelectorAll('.topic-btn').forEach(function(b){
+    b.classList.remove('active');
+    b.style.display = (b === btn) ? 'flex' : 'none';
+  });
+  btn.classList.add('active');
+  aktuellesThema = btn.getAttribute('data-topic');
+  document.getElementById('calcBox').style.display = (aktuellesThema === 'LaSi') ? 'block' : 'none';
+  document.getElementById('topicSwitchLink').style.display = 'block';
+}
+
+function zeigeBeideThemen(){
+  document.querySelectorAll('.topic-btn').forEach(function(b){ b.style.display = 'flex'; });
+  document.getElementById('topicSwitchLink').style.display = 'none';
+}
+
+// ── Ladungssicherungs-Rechner ─────────────────────────────────
+function toggleCalc(){
+  var body = document.getElementById('calcBody');
+  var icon = document.getElementById('calcToggleIcon');
+  var offen = body.style.display !== 'none';
+  body.style.display = offen ? 'none' : 'block';
+  icon.classList.toggle('open', !offen);
+}
+
+function toggleInfo(id, ev){
+  if(ev) ev.stopPropagation();
+  var el = document.getElementById('info-' + id);
+  if(el) el.classList.toggle('open');
+}
+
+function toggleSubCalc(id){
+  var body = document.getElementById(id + 'Body');
+  if(body.closest('.calc-sub').classList.contains('locked')) return;
+  var icon = document.getElementById(id + 'ToggleIcon');
+  var offen = body.style.display !== 'none';
+  body.style.display = offen ? 'none' : 'block';
+  icon.classList.toggle('open', !offen);
+}
+
+function setGesperrt(id, gesperrt){
+  var sub = document.getElementById(id + 'Body').closest('.calc-sub');
+  sub.classList.toggle('locked', gesperrt);
+  if(gesperrt){
+    document.getElementById(id + 'Body').style.display = 'none';
+    document.getElementById(id + 'ToggleIcon').classList.remove('open');
+  }
+}
+
+var aktuelleFG = 0;
+
+function berechneLaSi(){
+  var gewicht = parseFloat(document.getElementById('calcGewicht').value);
+  var resultBox = document.getElementById('calcResult');
+  if(!gewicht || gewicht <= 0){
+    resultBox.style.display = 'none';
+    aktuelleFG = 0;
+    setGesperrt('zurr', true);
+    setGesperrt('direkt', true);
+    berechneZurrmittel();
+    berechneDirektzurren();
+    return;
+  }
+  var fg = gewicht * 9.81 / 10; // Gewichtskraft in daN (g = 9,81 m/s²)
+  aktuelleFG = fg;
+  document.getElementById('calcFG').textContent = fg.toLocaleString('de-DE',{maximumFractionDigits:1}) + ' daN';
+  document.getElementById('calcBremsen').textContent = (fg*0.8).toLocaleString('de-DE',{maximumFractionDigits:1}) + ' daN';
+  document.getElementById('calcBeschleunigen').textContent = (fg*0.5).toLocaleString('de-DE',{maximumFractionDigits:1}) + ' daN';
+  document.getElementById('calcKurve').textContent = (fg*0.5).toLocaleString('de-DE',{maximumFractionDigits:1}) + ' daN';
+  resultBox.style.display = 'block';
+  setGesperrt('zurr', false);
+  setGesperrt('direkt', false);
+  berechneZurrmittel();
+  berechneDirektzurren();
+}
+
+function getMuValue(){
+  var sel = document.getElementById('calcMu');
+  if(sel.value === 'custom'){
+    return parseFloat(document.getElementById('calcMuCustom').value);
+  }
+  return parseFloat(sel.value);
+}
+
+function handleMuChange(){
+  var sel = document.getElementById('calcMu');
+  var custom = document.getElementById('calcMuCustom');
+  custom.style.display = (sel.value === 'custom') ? 'block' : 'none';
+  berechneZurrmittel();
+  berechneDirektzurren();
+}
+
+function berechneZurrmittel(){
+  var box = document.getElementById('calcZurrResult');
+  var hint = document.getElementById('calcZurrHint');
+  var mu = getMuValue();
+  var stf = parseFloat(document.getElementById('calcStf').value);
+  var alphaGrad = parseFloat(document.getElementById('calcAlpha').value);
+  var kFaktor = parseFloat(document.getElementById('calcKfaktor').value);
+
+  if(!aktuelleFG){
+    box.style.display = 'none';
+    hint.textContent = 'Bitte zuerst oben unter „Massenkräfte berechnen" das Ladungsgewicht eintragen.';
+    return;
+  }
+  if(!mu || !stf || !alphaGrad || !kFaktor){
+    box.style.display = 'none';
+    hint.textContent = '';
+    return;
+  }
+
+  var cx = parseFloat(document.getElementById('calcRichtungNieder').value);
+  var alphaRad = alphaGrad * Math.PI / 180;
+  var zaehler = aktuelleFG * (cx - mu);
+
+  if(zaehler <= 0){
+    document.getElementById('calcZurrAnzahl').textContent = '0';
+    hint.textContent = 'Die Reibung allein reicht laut Berechnung bereits aus (μ ≥ ' + cx + '). Zusätzliche Zurrmittel sind rechnerisch nicht erforderlich — trotzdem im Zweifel prüfen.';
+    box.style.display = 'block';
+    return;
+  }
+
+  var nenner = kFaktor * mu * stf * Math.sin(alphaRad);
+  if(nenner <= 0){
+    box.style.display = 'none';
+    return;
+  }
+
+  var n = zaehler / nenner;
+  var nAufgerundet = Math.ceil(n);
+  document.getElementById('calcZurrAnzahl').textContent = nAufgerundet + ' (rechnerisch ' + n.toLocaleString('de-DE',{maximumFractionDigits:2}) + ')';
+  hint.textContent = 'Berechnet für Niederzurren in der gewählten Richtung (cₓ=' + cx.toLocaleString('de-DE') + '), K-Faktor ' + kFaktor.toLocaleString('de-DE') + ' berücksichtigt (VDI 2700:2014). Ergebnis auf ganze Zurrmittel aufgerundet. Orientierungshilfe — im Zweifel zusätzlich die Originalquelle prüfen.';
+  box.style.display = 'block';
+}
+
+function berechneDirektzurren(){
+  var box = document.getElementById('calcDirektResult');
+  var hint = document.getElementById('calcDirektHint');
+  var richtungSel = document.getElementById('calcRichtung');
+  var cx = parseFloat(richtungSel.value);
+  var achse = richtungSel.options[richtungSel.selectedIndex].getAttribute('data-achse');
+  var mu = getMuValue();
+  var lc = parseFloat(document.getElementById('calcLc').value);
+  var alphaGrad = parseFloat(document.getElementById('calcAlphaDirekt').value);
+  var betaGrad = parseFloat(document.getElementById('calcBeta').value);
+  var cz = parseFloat(document.getElementById('calcCz').value);
+
+  if(!aktuelleFG){
+    box.style.display = 'none';
+    hint.textContent = 'Bitte zuerst oben unter „Massenkräfte berechnen" das Ladungsgewicht eintragen.';
+    return;
+  }
+  if(!mu || !lc || isNaN(alphaGrad) || isNaN(betaGrad) || isNaN(cz)){
+    box.style.display = 'none';
+    hint.textContent = '';
+    return;
+  }
+
+  var alphaRad = alphaGrad * Math.PI / 180;
+  var betaRad = betaGrad * Math.PI / 180;
+  var zaehler = aktuelleFG * (cx - mu * cz);
+
+  if(zaehler <= 0){
+    document.getElementById('calcDirektAnzahl').textContent = '0';
+    hint.textContent = 'Die Reibung allein reicht laut Berechnung bereits aus (μ×c_z ≥ cₓ der gewählten Richtung). Zusätzliche Zurrmittel sind rechnerisch nicht erforderlich — trotzdem im Zweifel prüfen.';
+    box.style.display = 'block';
+    return;
+  }
+
+  var winkelterm = (achse === 'quer') ? Math.sin(betaRad) : Math.cos(betaRad);
+  var nenner = lc * (Math.cos(alphaRad) * winkelterm + mu * Math.sin(alphaRad));
+  if(nenner <= 0){
+    box.style.display = 'none';
+    return;
+  }
+
+  var n = zaehler / nenner;
+  var nAufgerundet = Math.ceil(n);
+  document.getElementById('calcDirektAnzahl').textContent = nAufgerundet + ' (rechnerisch ' + n.toLocaleString('de-DE',{maximumFractionDigits:2}) + ')';
+  hint.textContent = 'Berechnet für Direktzurren/Diagonalzurren in der gewählten Richtung (VDI 2700:2014). α = Vertikalwinkel, β = Horizontalwinkel der Zurrmittel zur Ladefläche, c_z = Vertikalfaktor. Bei "Bremsen" wird cosβ, bei "Beschleunigen/Kurvenfahrt" wird sinβ verwendet. Ergebnis auf ganze Zurrmittel aufgerundet. Orientierungshilfe — im Zweifel zusätzlich die Originalquelle prüfen.';
+  box.style.display = 'block';
+}
+
+async function frageStellen(){
+  var frage = document.getElementById('frageInput').value.trim();
+  var errEl = document.getElementById('errEl');
+  var btn = document.getElementById('askBtn');
+  var answerBox = document.getElementById('answerBox');
+  errEl.textContent = '';
+  answerBox.style.display = 'none';
+
+  if(!frage){ errEl.textContent = 'Bitte eine Frage eingeben.'; return; }
+  if(!WISSENSBOT_FRAGE_URL){ errEl.textContent = 'Der Wissens-Assistent ist noch nicht eingerichtet (Flow-URL fehlt).'; return; }
+
+  btn.innerHTML = '<span class="spinner"></span>';
+  btn.disabled = true;
+  try{
+    var res = await fetch(WISSENSBOT_FRAGE_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ thema: aktuellesThema, frage: frage })
+    });
+    var data = await res.json();
+    document.getElementById('answerText').innerHTML = data.antwort ? renderAntwortMarkdown(data.antwort) : 'Keine Antwort erhalten.';
+    document.getElementById('answerSources').textContent = data.quellen ? ('Quelle(n): ' + data.quellen) : '';
+    answerBox.style.display = 'block';
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+  } finally {
+    btn.textContent = 'Jetzt fragen →';
+    btn.disabled = false;
+  }
+}
+</script>
+<script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

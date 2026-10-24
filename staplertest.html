@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staplertest – ProDrive Akademie Niederbayern</title>
+<style>
+:root{
+  --bg:#0a1628;--blue:#1a4fa8;--blue-l:#2e75cc;--blue-d:#0d2d80;--blue-xl:#e8f0fb;
+  --navy:#16243f;--muted:#68788f;--line:#e3e8f0;--ink:#1a2330;--safety:#f07920;
+  --shadow:0 8px 40px rgba(0,0,0,.25);
+  --grey:#dfe3e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;
+  min-height:100vh;background:var(--bg);
+  display:flex;align-items:flex-start;justify-content:center;padding:20px;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 20%, rgba(26,79,168,.28) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, rgba(13,45,128,.32) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+.container{position:relative;z-index:1;width:100%;max-width:1060px;margin-top:20px}
+.logo-area{text-align:center;margin-bottom:18px}
+.logo-area h1{color:#fff;font-size:21px;font-weight:700;margin-bottom:4px}
+.logo-area p{color:rgba(255,255,255,.6);font-size:13px}
+.card{background:#fff;border-radius:20px;box-shadow:var(--shadow);overflow:hidden;padding:24px}
+
+.title-bar{background:var(--blue-xl);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-weight:700;color:var(--blue-d);font-size:17px;margin-bottom:14px}
+
+.head-row{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.head-field{flex:1;min-width:200px}
+.head-field label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.head-field input{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;color:var(--ink)}
+.head-field input:focus{outline:none;border-color:var(--blue)}
+
+.top-selects{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.dienstleister{flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.dienstleister-title{background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:6px;border-radius:6px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.dienstleister select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;color:var(--ink);background:#fff}
+.dienstleister select:focus{outline:none;border-color:var(--blue)}
+
+.auftrag{background:var(--blue-xl);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:var(--ink);display:flex;gap:10px}
+.auftrag b{color:var(--blue-d);flex-shrink:0}
+
+table.parkour{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12.5px}
+table.parkour th,table.parkour td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+table.parkour th.grp{background:var(--navy);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+table.parkour th.col-idx{background:var(--blue-xl);color:var(--blue-d);font-weight:700}
+table.parkour td.task-label{text-align:left;font-size:12.5px;color:var(--ink);white-space:nowrap}
+table.parkour td.task-label small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+table.parkour tr.section-row td{background:var(--blue-xl);font-weight:700;color:var(--blue-d);text-align:left}
+table.parkour td.chk-cell{cursor:pointer}
+table.parkour td.chk-cell.disabled{background:var(--grey);cursor:default}
+table.parkour td.chk-cell input{width:18px;height:18px;cursor:pointer;pointer-events:none}
+table.parkour td.sum-col{background:#fafbfc;font-weight:700;color:var(--blue-d)}
+
+.result-row{display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.entscheidung{flex:1.3;min-width:260px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.entscheidung-title{background:var(--navy);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px;display:flex;justify-content:space-between;padding-left:14px;padding-right:14px}
+.ent-row{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px;font-weight:600}
+.ent-row.niedrig{background:#fbdcdc;color:#8a1f1f}
+.ent-row.mittel{background:#fdf3c7;color:#7a5c00}
+.ent-row.hoch{background:#d8f0d8;color:#1f6b2e}
+.ent-row.active{outline:3px solid var(--blue) inset;box-shadow:inset 0 0 0 3px var(--blue)}
+
+.gabeltyp{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.gabeltyp-title{font-size:12px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:8px;text-transform:uppercase}
+.gabeltyp-opt{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+.einschaetzung-opt{display:flex;gap:16px;margin-top:6px;font-size:12.5px}
+.einschaetzung-opt label{display:flex;align-items:center;gap:5px}
+
+.gesamt{flex:0.8;min-width:160px;background:var(--navy);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:12px;transition:background-color .2s}
+.gesamt-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin-bottom:6px}
+.gesamt-val{font-size:34px;font-weight:800}
+.gesamt.niedrig{background:#c0392b}
+.gesamt.mittel{background:#c98f0a}
+.gesamt.hoch{background:#1f8a44}
+
+.fahrzeit{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.fahrzeit-title{background:var(--blue-xl);color:var(--blue-d);font-size:12.5px;font-weight:700;text-align:center;padding:8px;border-bottom:1px solid var(--line)}
+.fahrzeit-grid{display:grid;grid-template-columns:1fr 1fr}
+.fahrzeit-row{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fahrzeit-row:first-child{border-right:1px solid var(--line)}
+.fahrzeit-row h4{font-size:12px;color:var(--navy);text-transform:uppercase;letter-spacing:.3px}
+.fahrzeit-info{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink)}
+.fahrzeit-info b{color:var(--blue-d);font-variant-numeric:tabular-nums}
+.fahrzeit-btns{display:flex;gap:8px}
+.fz-btn{flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.fz-btn.start{background:var(--blue);color:#fff}
+.fz-btn.start:hover:not(:disabled){background:var(--blue-l)}
+.fz-btn.stop{background:var(--safety);color:#fff}
+.fz-btn.stop:hover:not(:disabled){background:#c85e10}
+.fz-btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){
+  .fahrzeit-grid{grid-template-columns:1fr}
+  .fahrzeit-row:first-child{border-right:none;border-bottom:1px solid var(--line)}
+}
+
+.bemerkung{margin-bottom:18px}
+.bemerkung label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.bemerkung textarea{width:100%;min-height:70px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical}
+.bemerkung textarea:focus{outline:none;border-color:var(--blue)}
+
+.actions{display:flex;justify-content:flex-end;gap:10px}
+.save-btn{padding:13px 26px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.save-btn:hover{background:var(--blue-l)}
+.save-btn:disabled{opacity:.6;cursor:not-allowed}
+.msg{margin-top:12px;text-align:center;font-size:13px;font-weight:600;padding:10px;border-radius:8px;display:none}
+.msg.ok{display:block;background:#d8f0d8;color:#1f6b2e}
+.msg.err{display:block;background:#fbdcdc;color:#8a1f1f}
+.back-link{display:block;text-align:center;margin-top:14px;color:rgba(255,255,255,.7);font-size:13px;text-decoration:none}
+.back-link:hover{color:#fff}
+
+@media(max-width:760px){
+  table.parkour{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo-area">
+    <h1>Staplertest – Praxisbeurteilung Frontgabelstapler</h1>
+    <p>Trainerbereich · ProDrive Akademie Niederbayern</p>
+  </div>
+  <div class="card">
+    <div class="title-bar">Staplertest</div>
+
+    <div class="head-row">
+      <div class="head-field">
+        <label>Name Fahrer</label>
+        <input type="text" id="nameFahrer">
+      </div>
+      <div class="head-field">
+        <label>Name Beurteiler</label>
+        <input type="text" id="nameBeurteiler">
+      </div>
+      <div class="head-field" style="max-width:170px">
+        <label>Datum</label>
+        <input type="date" id="datum">
+      </div>
+    </div>
+
+    <div class="top-selects">
+      <div class="dienstleister">
+        <div class="dienstleister-title">Personal Dienstleister</div>
+        <select id="dienstleisterSelect">
+          <option value="">Bitte wählen…</option>
+        </select>
+      </div>
+      <div class="dienstleister">
+        <div class="dienstleister-title">Gabeltyp</div>
+        <select id="gabeltypSelect" onchange="berechnen()">
+          <option value="">Bitte wählen…</option>
+          <option value="KG">Kurzgabel (KG)</option>
+          <option value="LG">Langgabel (LG)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="auftrag">
+      <b>Auftrag:</b>
+      <span>Behälter sortenrein stapeln auf vorgegebener Fläche ohne Pylonen (= Mitarbeiter / Säule) oder Linien zu überfahren. Wichtig: Behälter richtig und sicher stapeln.</span>
+    </div>
+
+    <div class="fahrzeit">
+      <div class="fahrzeit-title">Fahrzeit erfassen</div>
+      <div class="fahrzeit-grid">
+        <div class="fahrzeit-row">
+          <h4>Kurzgabel (KG)</h4>
+          <div class="fahrzeit-info">
+            <span>Start: <b id="kgStart">–</b></span>
+            <span>Ende: <b id="kgEnde">–</b></span>
+            <span>Dauer: <b id="kgDauer">–</b></span>
+          </div>
+          <div class="fahrzeit-btns">
+            <button type="button" class="fz-btn start" id="kgStartBtn" onclick="fahrzeitStart('kg')">Start</button>
+            <button type="button" class="fz-btn stop" id="kgStopBtn" onclick="fahrzeitStop('kg')" disabled>Stopp</button>
+          </div>
+        </div>
+        <div class="fahrzeit-row">
+          <h4>Langgabel (LG)</h4>
+          <div class="fahrzeit-info">
+            <span>Start: <b id="lgStart">–</b></span>
+            <span>Ende: <b id="lgEnde">–</b></span>
+            <span>Dauer: <b id="lgDauer">–</b></span>
+          </div>
+          <div class="fahrzeit-btns">
+            <button type="button" class="fz-btn start" id="lgStartBtn" onclick="fahrzeitStart('lg')">Start</button>
+            <button type="button" class="fz-btn stop" id="lgStopBtn" onclick="fahrzeitStop('lg')" disabled>Stopp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table class="parkour" id="parkourTable">
+      <thead>
+        <tr>
+          <th class="col-idx" style="text-align:left">Parkour</th>
+          <th class="grp" colspan="6">Gitterboxmaße</th>
+          <th class="grp" colspan="4">Großraumbehälter</th>
+          <th class="col-idx">Summe</th>
+        </tr>
+        <tr>
+          <th class="col-idx"></th>
+          <th class="col-idx">1</th><th class="col-idx">2</th><th class="col-idx">3</th><th class="col-idx">4</th><th class="col-idx">5</th><th class="col-idx">6</th>
+          <th class="col-idx">7</th><th class="col-idx">8</th><th class="col-idx">9</th><th class="col-idx">10</th>
+          <th class="col-idx"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="section-row"><td colspan="12">Behälteraufnahme</td></tr>
+        <tr data-task="ohneSchieben" data-points="1">
+          <td class="task-label">ohne schieben<small>1 Punkt</small></td>
+        </tr>
+        <tr data-task="gabelEingestellt" data-points="1">
+          <td class="task-label">Gabel richtig eingestellt<small>1 Punkt</small></td>
+        </tr>
+        <tr class="section-row"><td colspan="12">Fahrt</td></tr>
+        <tr data-task="keinePylonen" data-points="1">
+          <td class="task-label">keine Pylonen berührt<small>1 Punkt</small></td>
+        </tr>
+        <tr class="section-row"><td colspan="12">Behälterstapeln</td></tr>
+        <tr data-task="versuch1" data-points="2">
+          <td class="task-label">1. Versuch erfolgreich<small>2 Punkte</small></td>
+        </tr>
+        <tr data-task="versuch2" data-points="1">
+          <td class="task-label">2. Versuch erfolgreich<small>1 Punkt</small></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="result-row">
+      <div class="entscheidung">
+        <div class="entscheidung-title"><span>Entscheidung</span><span>Punkteanzahl</span></div>
+        <div class="ent-row niedrig" id="entNiedrig"><span>nicht geeignet</span><span>0 – 17</span></div>
+        <div class="ent-row mittel" id="entMittel"><span>geeignet</span><span>18 – 21</span></div>
+        <div class="ent-row hoch" id="entHoch"><span>bedenkenlos geeignet</span><span>22 – 24</span></div>
+      </div>
+
+      <div class="gabeltyp">
+        <div class="gabeltyp-title">Einschätzung Beurteiler</div>
+        <div class="einschaetzung-opt">
+          <label><input type="checkbox" id="einNichtGeeignet"> nicht geeignet</label>
+          <label><input type="checkbox" id="einGeeignet"> geeignet</label>
+          <label><input type="checkbox" id="einBedenkenlos"> bedenkenlos geeignet</label>
+        </div>
+      </div>
+
+      <div class="gesamt" id="gesamtBox">
+        <div class="gesamt-label">Gesamtpunktzahl</div>
+        <div class="gesamt-val" id="gesamtVal">0</div>
+      </div>
+    </div>
+
+    <div class="bemerkung">
+      <label>Weitere Bemerkung des Beurteilers</label>
+      <textarea id="bemerkung"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="save-btn" id="saveBtn" onclick="speichern()">Test speichern</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <a class="back-link" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
+</div>
+
+<script>
+var trainerAuth = null;
+try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+if(!trainerAuth || !trainerAuth.name){
+  window.location.replace('trainerbereich.html');
+} else {
+  document.getElementById('nameBeurteiler').value = trainerAuth.name;
+}
+
+var FLOW_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/10/workflows/6227bec9f0fe4fe18d6f1e33ee86c7ea/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=xn-YbchLNSMPKaGqTmvcMPDfg0seLUcLyY6Q_e8teSI';
+var DIENSTLEISTER_LISTE = ['I.K.Hofmann', 'Unique'];
+
+(function ladeDienstleister(){
+  var select = document.getElementById('dienstleisterSelect');
+  DIENSTLEISTER_LISTE.forEach(function(name){
+    var opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  });
+})();
+
+var SPALTEN = 10;
+var DISABLED_COLS = {
+  ohneSchieben: [5,6,9,10],
+  gabelEingestellt: [5,6,9,10],
+  keinePylonen: [5,6,9,10],
+  versuch1: [1,3,5,6,7,9,10],
+  versuch2: [1,3,5,6,7,9,10]
+};
+
+(function buildTable(){
+  var tbody = document.querySelector('#parkourTable tbody');
+  var rows = tbody.querySelectorAll('tr[data-task]');
+  rows.forEach(function(tr){
+    var task = tr.getAttribute('data-task');
+    var disabled = DISABLED_COLS[task] || [];
+    for(var i=1;i<=SPALTEN;i++){
+      var td = document.createElement('td');
+      td.className = 'chk-cell';
+      if(disabled.indexOf(i) !== -1){
+        td.classList.add('disabled');
+      } else {
+        var inp = document.createElement('input');
+        inp.type = 'checkbox';
+        inp.dataset.task = task;
+        inp.dataset.col = i;
+        inp.addEventListener('change', berechnen);
+        td.appendChild(inp);
+        td.addEventListener('click', function(inp, task, col){
+          return function(e){
+            if(e.target === inp) return;
+            inp.checked = !inp.checked;
+            if(inp.checked && (task === 'versuch1' || task === 'versuch2')){
+              var gegenTask = (task === 'versuch1') ? 'versuch2' : 'versuch1';
+              var gegenInp = document.querySelector('input[data-task="' + gegenTask + '"][data-col="' + col + '"]');
+              if(gegenInp) gegenInp.checked = false;
+            }
+            berechnen();
+          };
+        }(inp, task, i));
+      }
+      tr.appendChild(td);
+    }
+    var sumTd = document.createElement('td');
+    sumTd.className = 'sum-col';
+    sumTd.id = 'sum-' + task;
+    sumTd.textContent = '0';
+    tr.appendChild(sumTd);
+  });
+})();
+
+function berechnen(){
+  var tbody = document.querySelector('#parkourTable tbody');
+  var rows = tbody.querySelectorAll('tr[data-task]');
+  var gesamt = 0;
+  rows.forEach(function(tr){
+    var task = tr.getAttribute('data-task');
+    var punkte = parseInt(tr.getAttribute('data-points'), 10);
+    var checked = tr.querySelectorAll('input[type=checkbox]:checked').length;
+    var summe = checked * punkte;
+    document.getElementById('sum-' + task).textContent = summe;
+    gesamt += summe;
+  });
+  document.getElementById('gesamtVal').textContent = gesamt;
+
+  document.getElementById('entNiedrig').classList.remove('active');
+  document.getElementById('entMittel').classList.remove('active');
+  document.getElementById('entHoch').classList.remove('active');
+  var gesamtBox = document.getElementById('gesamtBox');
+  gesamtBox.classList.remove('niedrig', 'mittel', 'hoch');
+  var einschaetzung = '';
+  if(gesamt >= 22){ document.getElementById('entHoch').classList.add('active'); gesamtBox.classList.add('hoch'); einschaetzung = 'bedenkenlos geeignet'; }
+  else if(gesamt >= 18){ document.getElementById('entMittel').classList.add('active'); gesamtBox.classList.add('mittel'); einschaetzung = 'geeignet'; }
+  else { document.getElementById('entNiedrig').classList.add('active'); gesamtBox.classList.add('niedrig'); einschaetzung = 'nicht geeignet'; }
+
+  document.getElementById('einNichtGeeignet').checked = (einschaetzung === 'nicht geeignet');
+  document.getElementById('einGeeignet').checked = (einschaetzung === 'geeignet');
+  document.getElementById('einBedenkenlos').checked = (einschaetzung === 'bedenkenlos geeignet');
+
+  return { gesamt: gesamt, einschaetzung: einschaetzung };
+}
+
+var fahrzeitState = { kg: { start: null, ende: null }, lg: { start: null, ende: null } };
+
+function fmtZeit(d){
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+
+function fahrzeitStart(typ){
+  fahrzeitState[typ].start = new Date();
+  fahrzeitState[typ].ende = null;
+  document.getElementById(typ + 'Start').textContent = fmtZeit(fahrzeitState[typ].start);
+  document.getElementById(typ + 'Ende').textContent = '–';
+  document.getElementById(typ + 'Dauer').textContent = '–';
+  document.getElementById(typ + 'StartBtn').disabled = true;
+  document.getElementById(typ + 'StopBtn').disabled = false;
+}
+
+function fahrzeitStop(typ){
+  if(!fahrzeitState[typ].start) return;
+  fahrzeitState[typ].ende = new Date();
+  var dauerMin = Math.round((fahrzeitState[typ].ende - fahrzeitState[typ].start) / 60000);
+  document.getElementById(typ + 'Ende').textContent = fmtZeit(fahrzeitState[typ].ende);
+  document.getElementById(typ + 'Dauer').textContent = dauerMin + ' min';
+  document.getElementById(typ + 'StartBtn').disabled = false;
+  document.getElementById(typ + 'StopBtn').disabled = true;
+}
+
+function fahrzeitDauerMin(typ){
+  var s = fahrzeitState[typ];
+  if(!s.start || !s.ende) return null;
+  return Math.round((s.ende - s.start) / 60000);
+}
+
+function sammleDaten(){
+  var ergebnis = berechnen();
+  var dl = document.getElementById('dienstleisterSelect').value;
+  var gabel = document.getElementById('gabeltypSelect').value;
+
+  var tbody = document.querySelector('#parkourTable tbody');
+  var rows = tbody.querySelectorAll('tr[data-task]');
+  var spalten = {};
+  rows.forEach(function(tr){
+    var task = tr.getAttribute('data-task');
+    tr.querySelectorAll('input[type=checkbox]').forEach(function(inp){
+      var col = inp.dataset.col;
+      spalten[col] = spalten[col] || {};
+      spalten[col][task] = inp.checked;
+    });
+  });
+
+  return {
+    name_fahrer: document.getElementById('nameFahrer').value,
+    name_beurteiler: document.getElementById('nameBeurteiler').value,
+    datum: document.getElementById('datum').value,
+    dienstleister: dl || '',
+    parkour_spalten: spalten,
+    gesamtpunktzahl: ergebnis.gesamt,
+    einschaetzung: ergebnis.einschaetzung,
+    gabeltyp: gabel || '',
+    kg_start: fahrzeitState.kg.start ? fmtZeit(fahrzeitState.kg.start) : '',
+    kg_ende: fahrzeitState.kg.ende ? fmtZeit(fahrzeitState.kg.ende) : '',
+    kg_dauer_min: fahrzeitDauerMin('kg'),
+    lg_start: fahrzeitState.lg.start ? fmtZeit(fahrzeitState.lg.start) : '',
+    lg_ende: fahrzeitState.lg.ende ? fmtZeit(fahrzeitState.lg.ende) : '',
+    lg_dauer_min: fahrzeitDauerMin('lg'),
+    bemerkung: document.getElementById('bemerkung').value
+  };
+}
+
+function formularZuruecksetzen(){
+  document.getElementById('nameFahrer').value = '';
+  document.getElementById('nameBeurteiler').value = trainerAuth && trainerAuth.name ? trainerAuth.name : '';
+  document.getElementById('datum').value = '';
+  document.getElementById('dienstleisterSelect').value = '';
+
+  document.querySelectorAll('#parkourTable input[type=checkbox]').forEach(function(inp){ inp.checked = false; });
+
+  document.getElementById('gabeltypSelect').value = '';
+  document.getElementById('einNichtGeeignet').checked = false;
+  document.getElementById('einGeeignet').checked = false;
+  document.getElementById('einBedenkenlos').checked = false;
+
+  ['kg', 'lg'].forEach(function(typ){
+    fahrzeitState[typ] = { start: null, ende: null };
+    document.getElementById(typ + 'Start').textContent = '–';
+    document.getElementById(typ + 'Ende').textContent = '–';
+    document.getElementById(typ + 'Dauer').textContent = '–';
+    document.getElementById(typ + 'StartBtn').disabled = false;
+    document.getElementById(typ + 'StopBtn').disabled = true;
+  });
+
+  document.getElementById('bemerkung').value = '';
+
+  berechnen();
+}
+
+function speichern(){
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('saveBtn');
+  if(!FLOW_URL){
+    msg.className = 'msg err';
+    msg.textContent = 'Speichern noch nicht verfügbar – der Flow ist noch nicht angebunden.';
+    return;
+  }
+  var daten = sammleDaten();
+  if(!daten.name_fahrer){
+    msg.className = 'msg err';
+    msg.textContent = 'Bitte Name Fahrer eintragen.';
+    return;
+  }
+  btn.disabled = true;
+  msg.className = 'msg';
+  msg.style.display = 'none';
+  fetch(FLOW_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(daten)
+  }).then(function(r){ return r.json(); }).then(function(res){
+    btn.disabled = false;
+    if(res && res.success){
+      msg.className = 'msg ok';
+      msg.textContent = 'Test erfolgreich gespeichert.';
+      formularZuruecksetzen();
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = 'Fehler beim Speichern.';
+    }
+  }).catch(function(){
+    btn.disabled = false;
+    msg.className = 'msg err';
+    msg.textContent = 'Fehler beim Speichern.';
+  });
+}
+
+berechnen();
+</script>
+</body>
+</html>

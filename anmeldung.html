@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schulung buchen – ProDrive Akademie Niederbayern</title>
+<meta name="description" content="Schulung für Flurförderzeuge oder Ladungssicherung buchen — schnelle Online-Anmeldung.">
+<style>
+:root{
+  --blue:#1a4fa8;--blue-l:#2e75cc;--blue-d:#0d2d80;--blue-xl:#e8f0fb;
+  --navy:#16243f;--ink:#1a2330;--muted:#5a6a7a;--line:#e3e8f0;
+  --safety:#f07920;--white:#fff;--bg:#f7f9fb;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+  --shadow-md:0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:0 24px;
+}
+.nav-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:90px;gap:16px;
+}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.nav-logo-icon{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue),var(--blue-l));
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-logo-icon svg{width:22px;height:22px;fill:#fff}
+.nav-brand{font-size:16px;font-weight:700;color:var(--navy);line-height:1.2}
+.nav-brand span{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.nav-back{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:10px;font-size:14px;font-weight:600;
+  color:var(--muted);border:1.5px solid var(--line);background:#fff;
+  transition:all .15s;
+}
+.nav-back:hover{color:var(--ink);border-color:var(--navy)}
+
+/* PAGE */
+.page{max-width:720px;margin:0 auto;padding:48px 24px 80px}
+.page-label{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.page-title{font-size:clamp(24px,4vw,36px);font-weight:800;color:var(--navy);margin-bottom:8px}
+.page-sub{font-size:15px;color:var(--muted);margin-bottom:36px;line-height:1.65}
+
+/* FORM CARD */
+.af-card{
+  background:#fff;border-radius:20px;border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);padding:36px;
+}
+.af-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:540px){.af-row2{grid-template-columns:1fr}}
+.af-field{display:flex;flex-direction:column;gap:6px}
+.af-field label{font-size:13px;font-weight:700;color:var(--navy)}
+.af-field input,.af-field select{
+  padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);
+  font-size:14px;font-family:inherit;color:var(--ink);
+  background:#fff;transition:border-color .15s;
+}
+.af-field input:focus,.af-field select:focus{outline:none;border-color:var(--blue)}
+.af-divider{border:none;border-top:1px solid var(--line);margin:24px 0}
+
+.kt-wrap{display:flex;gap:12px}
+.kt-btn{flex:1;padding:14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;transition:all .15s;font-family:inherit}
+.kt-btn:hover{border-color:var(--blue-l);background:var(--blue-xl)}
+.kt-btn.selected{border-color:var(--blue);background:var(--blue-xl);color:var(--blue-d)}
+
+.af-kurs-block{
+  border:1.5px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-bottom:10px;transition:border-color .2s,background .2s;
+}
+.af-kurs-block.active{border-color:var(--blue);background:var(--blue-xl)}
+.af-kurs-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.af-kurs-label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer}
+.af-kurs-label input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+.af-kurs-select{
+  padding:7px 12px;border-radius:8px;border:1.5px solid var(--line);
+  font-size:13px;font-family:inherit;background:#fff;cursor:pointer;min-width:160px;
+}
+.af-kurs-select:disabled{opacity:.5;cursor:default}
+.af-subkurse{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:none}
+.af-subkurse-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px}
+.af-sub-checks{display:flex;flex-wrap:wrap;gap:10px}
+.af-sub-check{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.af-sub-check input{accent-color:var(--blue)}
+.af-subkurse.geraet-fehler{border-top-color:#fca5a5;background:#fff1f1;border-radius:0 0 8px 8px;padding:10px 12px}
+.af-geraet-hint{display:none;margin-top:8px;font-size:12px;font-weight:700;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:7px 10px}
+
+.af-error{
+  background:#fef2f2;border:1px solid #fecaca;color:#dc2626;
+  border-radius:10px;padding:12px 16px;font-size:14px;margin-top:16px;
+}
+.af-consent{
+  display:flex;align-items:flex-start;gap:10px;margin-top:22px;
+  font-size:13.5px;color:var(--muted);line-height:1.5;
+}
+.af-consent input{margin-top:3px;flex-shrink:0}
+.af-consent a{color:var(--blue);font-weight:600}
+.af-submit{
+  display:block;width:100%;padding:14px;border-radius:12px;
+  font-size:16px;font-weight:700;background:var(--blue);color:#fff;
+  border:none;cursor:pointer;transition:all .15s;margin-top:20px;
+}
+.af-submit:hover{background:var(--blue-d)}
+.af-submit:disabled{opacity:.6;cursor:default}
+
+footer{
+  text-align:center;padding:24px;font-size:13px;color:var(--muted);
+  border-top:1px solid var(--line);background:#fff;margin-top:0;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <img src="logos/logo_haupt_transparent.png" alt="ProDrive Akademie Niederbayern" style="height:80px;object-fit:contain">
+    </a>
+    <a class="nav-back" href="index.html">← Zurück zur Übersicht</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-label">Direkte Anmeldung</div>
+  <h1 class="page-title">Schulung buchen</h1>
+  <p class="page-sub">Füllen Sie das Formular aus — Sie erhalten umgehend eine Bestätigungs-E-Mail mit Ihrer persönlichen Registrierungsnummer.</p>
+
+  <!-- Kurs-Infobox (wird per JS befüllt wenn ?kursnr= vorhanden) -->
+  <div id="af-kurs-info" style="display:none;background:#fff;border:1.5px solid var(--blue);border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px">
+    <div style="width:40px;height:40px;border-radius:10px;background:var(--blue-xl);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:var(--blue-d)"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);margin-bottom:2px">Gebuchter Kurs</div>
+      <div id="af-kurs-info-text" style="font-size:15px;font-weight:700;color:var(--navy)"></div>
+      <div id="af-kurs-info-datum" style="font-size:13px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <div class="af-card">
+    <div id="af-success-msg" style="display:none;text-align:center;padding:32px 16px">
+      <div style="font-size:48px;margin-bottom:12px">✅</div>
+      <div style="font-size:20px;font-weight:800;color:var(--blue-d);margin-bottom:8px">Anmeldung erfolgreich!</div>
+      <div style="font-size:15px;color:var(--muted);margin-bottom:28px">Sie erhalten in Kürze eine Bestätigungs-E-Mail mit Ihrer persönlichen Registrierungsnummer.</div>
+      <button onclick="weitererTeilnehmer()" class="af-submit" style="max-width:320px;margin:0 auto">+ Weiteren Teilnehmer anmelden</button>
+    </div>
+
+    <form id="anmeldungForm">
+      <div class="af-field" style="margin-bottom:16px">
+        <label>Ich bin *</label>
+        <div class="kt-wrap">
+          <button type="button" class="kt-btn selected" id="kt-privat" onclick="setKontaktTyp('privat')">🙋 Privatperson</button>
+          <button type="button" class="kt-btn" id="kt-gewerblich" onclick="setKontaktTyp('gewerblich')">🏢 Gewerblich</button>
+        </div>
+      </div>
+      <div class="af-field" id="af-ff-firma" style="display:none;margin-bottom:16px">
+        <label>Firma / Organisation *</label>
+        <input type="text" id="af-firma" placeholder="Muster GmbH">
+      </div>
+      <div id="af-hint-ansprechpartner" style="display:none;font-size:13px;color:var(--muted);margin-bottom:10px">
+        Ansprechpartner für diese Anmeldung — muss kein Teilnehmer der Schulung sein.
+      </div>
+      <div class="af-row2">
+        <div class="af-field">
+          <label>Nachname *</label>
+          <input type="text" id="af-nachname" placeholder="Mustermann" required>
+        </div>
+        <div class="af-field">
+          <label>Vorname *</label>
+          <input type="text" id="af-vorname" placeholder="Max" required>
+        </div>
+      </div>
+      <div class="af-row2">
+        <div class="af-field">
+          <label>E-Mail *</label>
+          <input type="email" id="af-email" placeholder="max.mustermann@firma.de" required>
+        </div>
+        <div class="af-field">
+          <label>Telefon</label>
+          <input type="tel" id="af-telefon" placeholder="+49 123 456789">
+        </div>
+      </div>
+      <div class="af-row2" id="af-row-geburt">
+        <div class="af-field">
+          <label>Geburtsdatum *</label>
+          <input type="date" id="af-geburtsdatum" required>
+        </div>
+        <div class="af-field">
+          <label>Geburtsort *</label>
+          <input type="text" id="af-geburtsort" placeholder="München" required>
+        </div>
+      </div>
+      <div class="af-field" style="margin-bottom:16px">
+        <label id="af-lbl-strasse">Straße und Hausnummer *</label>
+        <input type="text" id="af-strasse" placeholder="Musterstraße 12" required>
+      </div>
+      <div class="af-row2">
+        <div class="af-field">
+          <label>PLZ *</label>
+          <input type="text" id="af-plz" placeholder="94436" required>
+        </div>
+        <div class="af-field">
+          <label>Ort *</label>
+          <input type="text" id="af-ort" placeholder="Simbach" required>
+        </div>
+      </div>
+
+      <hr class="af-divider">
+      <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin-bottom:6px">Schulungsauswahl<span id="af-kurs-mehrfach"> (Mehrfachauswahl möglich)</span></div>
+      <div id="af-kurs-hint-gewerblich" style="display:none;font-size:13px;color:var(--muted);margin-bottom:14px">
+        Bitte wählen Sie genau einen Kurs für die gesamte Teilnehmerliste aus.
+      </div>
+      <div id="af-kurs-hint-angebot" style="display:none;font-size:13px;color:var(--muted);background:var(--bg,#f7f9fb);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:14px">
+        🔒 Diese Auswahl stammt aus Ihrem angenommenen Angebot und kann hier nicht mehr geändert werden. Bei Fragen wenden Sie sich bitte direkt an uns.
+      </div>
+
+      <div class="af-kurs-block" id="block-stufe1">
+        <div class="af-kurs-top">
+          <label class="af-kurs-label">
+            <input type="checkbox" id="ck-stufe1">
+            Ausbildung Flurförderzeuge Stufe 1
+          </label>
+          <select class="af-kurs-select" id="sel-stufe1" disabled>
+            <option value="">Format wählen</option>
+            <option value="Elearning">E-Learning</option>
+            <option value="Online">Online</option>
+            <option value="Präsenz">Präsenz</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="af-kurs-block" id="block-stufe2">
+        <div class="af-kurs-top">
+          <label class="af-kurs-label">
+            <input type="checkbox" id="ck-stufe2">
+            Zusatzausbildung Stufe 2
+            <span style="font-size:11px;font-weight:400;color:#b7770d;background:#fef9e7;border:1px solid #f9e4a0;border-radius:10px;padding:2px 7px;margin-left:4px">Auf Anfrage</span>
+          </label>
+          <select class="af-kurs-select" id="sel-stufe2" disabled>
+            <option value="">Format wählen</option>
+            <option value="Elearning">E-Learning</option>
+            <option value="Online">Online</option>
+            <option value="Präsenz">Präsenz</option>
+          </select>
+        </div>
+        <div class="af-subkurse" id="stufe2-typen">
+          <div class="af-subkurse-title">Fahrzeugtypen <span style="color:#dc2626">*</span> (mind. 1 auswählen)</div>
+          <div class="af-sub-checks">
+            <label class="af-sub-check"><input type="checkbox" id="ck-schubmast"> Schubmaststapler</label>
+            <label class="af-sub-check"><input type="checkbox" id="ck-komm"> Kommissionierer</label>
+            <label class="af-sub-check"><input type="checkbox" id="ck-schmal"> Schmalgangstapler</label>
+          </div>
+          <div class="af-geraet-hint" id="stufe2-geraet-hint">&#9888; Bitte mindestens einen Fahrzeugtyp auswählen!</div>
+        </div>
+        <div class="af-subkurse" id="stufe2-vorqualifikation" style="display:none">
+          <div class="af-subkurse-title">Haben Sie Ihre Grundausbildung Stufe 1 bereits absolviert? <span style="color:#dc2626">*</span></div>
+          <div class="af-sub-checks">
+            <label class="af-sub-check"><input type="radio" name="vorqualifikation" id="vq-bei-uns" value="bei_uns"> Ja, bei der ProDrive Akademie</label>
+            <label class="af-sub-check"><input type="radio" name="vorqualifikation" id="vq-nicht-bei-uns" value="nicht_bei_uns"> Ja, bei einem anderen Anbieter</label>
+          </div>
+          <div class="af-geraet-hint" id="vq-hint">&#9888; Bitte auswählen — bei einem anderen Anbieter benötigen wir im Anschluss einen Nachweis.</div>
+          <div id="vq-upload" style="display:none;margin-top:12px">
+            <div class="af-subkurse-title" style="font-size:13px">Nachweis Stufe 1 hochladen (Staplerschein oder Zertifikat, Foto oder PDF) <span style="color:#dc2626">*</span></div>
+            <input type="file" id="vq-nachweis-datei" accept="image/*,application/pdf" style="font-size:13px">
+            <div id="vq-upload-status" style="font-size:12px;color:#16a34a;margin-top:6px;display:none">&#10003; Datei übernommen</div>
+            <div class="af-geraet-hint" id="vq-upload-hint" style="display:none">&#9888; Bitte laden Sie Ihren Stufe-1-Nachweis hoch (max. 4 MB).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="af-kurs-block" id="block-lasi">
+        <div class="af-kurs-top">
+          <label class="af-kurs-label">
+            <input type="checkbox" id="ck-lasi">
+            Ladungssicherung nach VDI 2700 ff.
+            <span style="font-size:11px;font-weight:400;color:#b7770d;background:#fef9e7;border:1px solid #f9e4a0;border-radius:10px;padding:2px 7px;margin-left:4px">Auf Anfrage</span>
+          </label>
+          <select class="af-kurs-select" id="sel-lasi" disabled>
+            <option value="">Format wählen</option>
+            <option value="Elearning">E-Learning</option>
+            <option value="Online">Online</option>
+            <option value="Präsenz">Präsenz</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="af-kurs-block" id="block-training">
+        <div class="af-kurs-top">
+          <label class="af-kurs-label">
+            <input type="checkbox" id="ck-training">
+            Grundlagentraining Flurförderzeuge
+            <span style="font-size:12px;font-weight:400;color:var(--muted)">(nur Präsenz)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="af-kurs-block" id="block-unterweisung" style="display:none">
+        <div class="af-kurs-top">
+          <label class="af-kurs-label">
+            <input type="checkbox" id="ck-unterweisung">
+            Jährliche Unterweisung Flurförderzeuge
+            <span style="font-size:12px;font-weight:400;color:var(--muted)">(nur Präsenz, nur für Unternehmen)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="af-teilnehmer-section" style="display:none">
+        <hr class="af-divider">
+        <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--navy);margin-bottom:6px">Teilnehmerliste</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Bitte tragen Sie für jeden Teilnehmer die Daten ein.</div>
+        <div id="af-teilnehmer-list"></div>
+        <button type="button" class="kt-btn" id="af-add-teilnehmer" onclick="addTeilnehmer()" style="margin-top:4px;margin-bottom:20px">+ Teilnehmer hinzufügen</button>
+      </div>
+
+      <label class="af-consent">
+        <input type="checkbox" id="ck-datenschutz" required>
+        Ich habe die <a href="index.html#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a> zur Kenntnis genommen und willige in die Verarbeitung meiner Daten ein.
+      </label>
+
+      <label class="af-consent">
+        <input type="checkbox" id="ck-widerruf" required>
+        Ich habe die <a href="index.html#widerruf" target="_blank" rel="noopener">Widerrufsbelehrung</a> zur Kenntnis genommen. Ich verlange ausdrücklich, dass mit der Erbringung der Dienstleistung (Freischaltung des E-Learning-Zugangs) bereits vor Ablauf der Widerrufsfrist begonnen wird, und ich bestätige, dass ich mein Widerrufsrecht bei vollständiger Vertragserfüllung dadurch verliere.
+      </label>
+
+      <div id="af-error" class="af-error" style="display:none"></div>
+      <button type="submit" class="af-submit">Anmeldung absenden</button>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <strong>ProDrive Akademie Niederbayern</strong> &nbsp;·&nbsp;
+  Daniel Eckmeier &nbsp;·&nbsp;
+  Am Schwimmbad 12, 94436 Simbach &nbsp;·&nbsp;
+  <a href="index.html#impressum">Impressum</a> &nbsp;·&nbsp;
+  <a href="index.html#datenschutz">Datenschutzerklärung</a>
+</footer>
+
+<script>
+(function(){var p=new URLSearchParams(window.location.search);if((p.get('v')||0)<4){p.set('v',4);window.location.replace(location.pathname+'?'+p.toString());}})();
+var ANMELDUNG_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/dbe5673986dd498bb2049e8a80220add/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ogUKNB6jpCkEcxwY87bHLFJbIzrnQm5TPAwNTX4DYFQ';
+// Jährliche Unterweisung läuft über einen eigenen, von der Kursanmeldung unabhängigen Flow
+// (eigene Unternehmens_ID/Rechnungsnummerierung, siehe CLAUDE.md).
+var UNTERWEISUNG_BUCHUNG_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/92de327c90254e0ab5c93242fae29148/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=hTmt9j28ZL30qJ9a8r94B3ULzSRf1-Z1BTSq-JYx8EU';
+
+// Kontakttyp-Status muss VOR allen Vorausfüll-IIFEs deklariert werden,
+// sonst überschreibt diese Zeile ein per URL-Parameter gesetztes 'gewerblich' wieder mit 'privat'.
+var kontaktTyp = 'privat';
+
+// Kurs + Kursnummer per URL-Parameter vorauswählen
+var _urlKursnummer = '';
+var _urlKursSpId   = '';
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var kurs = params.get('kurs');
+  _urlKursnummer = params.get('kursnummer') || '';
+  _urlKursSpId   = params.get('kurs_sp_id') || '';
+  if(!kurs) return;
+  var ck = document.getElementById('ck-' + kurs);
+  if(!ck) return;
+  ck.checked = true;
+  var sel = document.getElementById('sel-' + kurs);
+  if(sel) sel.disabled = false;
+  document.getElementById('block-' + kurs).classList.add('active');
+  if(kurs === 'unterweisung' && typeof setKontaktTyp === 'function'){
+    setKontaktTyp('gewerblich');
+    document.getElementById('block-unterweisung').classList.add('active');
+  }
+  if(kurs === 'stufe2'){
+    document.getElementById('stufe2-typen').style.display = 'block';
+    validateStufe2();
+    updateVorqualifikation();
+  }
+  document.getElementById('block-' + kurs).scrollIntoView({behavior:'smooth', block:'center'});
+})();
+
+// Kontaktdaten per URL-Parameter vorausfüllen (z.B. Link aus einer Terminbestätigung)
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var map = {
+    vorname:  'af-vorname',
+    nachname: 'af-nachname',
+    email:    'af-email',
+    telefon:  'af-telefon',
+    firma:    'af-firma',
+    strasse:  'af-strasse',
+    plz:      'af-plz',
+    ort:      'af-ort'
+  };
+  Object.keys(map).forEach(function(key){
+    var val = params.get(key);
+    if(val) document.getElementById(map[key]).value = val;
+  });
+})();
+
+// Schulungsauswahl eines Angebots per URL-Parameter vorauswählen
+// (Link "Angebot annehmen" aus der Angebots-E-Mail).
+// Erwartetes Format: ?schulungen=[{"modul":"stufe1","format":"flex"},...]
+// modul-Werte wie in angebot.html (stufe1, schubmast, kommissionierer, schmalgang, lasi, training),
+// format-Werte wie in angebot.html (flex, online, praesenz) oder direkt Elearning/Online/Präsenz.
+// Läuft erst nach DOMContentLoaded, da dispatchEvent('change') sonst vor den
+// change-Listenern weiter unten im Skript ausgeführt würde und wirkungslos bliebe.
+document.addEventListener('DOMContentLoaded', function(){
+  var params = new URLSearchParams(window.location.search);
+  var raw = params.get('schulungen');
+  if(!raw) return;
+  var MODUL_ZU_KURS = {
+    stufe1:'stufe1', stufe2:'stufe2', lasi:'lasi', training:'training',
+    schubmast:'stufe2', kommissionierer:'stufe2', schmalgang:'stufe2'
+  };
+  var MODUL_ZU_GERAET = {schubmast:'schubmast', kommissionierer:'komm', schmalgang:'schmal'};
+  var FORMAT_ZU_SEL = {
+    flex:'Elearning', elearning:'Elearning',
+    online:'Online',
+    praesenz:'Präsenz', 'präsenz':'Präsenz'
+  };
+  function checkKurs(id){
+    var ck = document.getElementById('ck-' + id);
+    if(!ck) return;
+    if(!ck.checked){ ck.checked = true; ck.dispatchEvent(new Event('change')); }
+  }
+  try{
+    var list = JSON.parse(raw);
+    if(!Array.isArray(list)) return;
+    var geraeteIds = [], stufe2Format = '';
+    list.forEach(function(item){
+      var modul = item && (item.modul || item.modId || item.id);
+      if(!modul) return;
+      var format = FORMAT_ZU_SEL[String(item.format || '').toLowerCase()] || '';
+      if(modul in MODUL_ZU_GERAET){
+        geraeteIds.push(MODUL_ZU_GERAET[modul]);
+        if(format) stufe2Format = format;
+      }
+      var kurs = MODUL_ZU_KURS[modul] || modul;
+      checkKurs(kurs);
+      var sel = document.getElementById('sel-' + kurs);
+      if(sel && format) sel.value = format;
+      var block = document.getElementById('block-' + kurs);
+      if(block) block.classList.add('active');
+    });
+    geraeteIds.forEach(checkKurs);
+    if(stufe2Format){
+      var sel2 = document.getElementById('sel-stufe2');
+      if(sel2) sel2.value = stufe2Format;
+    }
+    if(list.length){
+      var firstKurs = MODUL_ZU_KURS[list[0].modul] || list[0].modul;
+      var firstBlock = document.getElementById('block-' + firstKurs);
+      if(firstBlock) firstBlock.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    // Ein angenommenes Angebot ist bindend: die Schulungsauswahl darf beim
+    // Ausfüllen der Anmeldung nicht mehr verändert werden können.
+    ['stufe1','stufe2','lasi','training'].forEach(function(id){
+      var ck = document.getElementById('ck-' + id);
+      if(ck) ck.disabled = true;
+      var sel = document.getElementById('sel-' + id);
+      if(sel) sel.disabled = true;
+    });
+    ['ck-schubmast','ck-komm','ck-schmal'].forEach(function(id){
+      var ck = document.getElementById(id);
+      if(ck) ck.disabled = true;
+    });
+    var angebotHint = document.getElementById('af-kurs-hint-angebot');
+    if(angebotHint) angebotHint.style.display = 'block';
+  }catch(e){}
+});
+
+// ── Kontakttyp (Privat/Gewerblich) ─────────────────────────────
+function setKontaktTyp(t){
+  kontaktTyp = t;
+  document.getElementById('kt-privat').classList.toggle('selected', t==='privat');
+  document.getElementById('kt-gewerblich').classList.toggle('selected', t==='gewerblich');
+  document.getElementById('af-ff-firma').style.display = t==='privat' ? 'none' : '';
+  document.getElementById('af-lbl-strasse').textContent = t==='privat' ? 'Straße und Hausnummer *' : 'Firmenanschrift – Straße und Hausnummer *';
+  document.getElementById('af-hint-ansprechpartner').style.display = t==='gewerblich' ? 'block' : 'none';
+  document.getElementById('af-row-geburt').style.display = t==='gewerblich' ? 'none' : '';
+  document.getElementById('af-geburtsdatum').required = (t === 'privat');
+  document.getElementById('af-geburtsort').required = (t === 'privat');
+  document.getElementById('af-kurs-mehrfach').style.display = t==='gewerblich' ? 'none' : '';
+  document.getElementById('af-kurs-hint-gewerblich').style.display = t==='gewerblich' ? 'block' : 'none';
+  document.getElementById('af-teilnehmer-section').style.display = t==='gewerblich' ? 'block' : 'none';
+  document.getElementById('block-unterweisung').style.display = t==='gewerblich' ? 'block' : 'none';
+  if(t==='privat'){
+    document.getElementById('af-teilnehmer-list').innerHTML = '';
+    document.getElementById('ck-unterweisung').checked = false;
+    document.getElementById('block-unterweisung').classList.remove('active');
+  }
+  if(t==='gewerblich' && document.querySelectorAll('.af-teilnehmer-row').length===0){
+    addTeilnehmer();
+  }
+}
+
+// ── Bei Gewerblich: nur ein Kurs für die ganze Teilnehmerliste ──
+var ALL_KURS_IDS = ['stufe1','stufe2','lasi','training','unterweisung'];
+function enforceSingleKurs(currentId){
+  if(kontaktTyp !== 'gewerblich') return;
+  ALL_KURS_IDS.forEach(function(id){
+    if(id === currentId) return;
+    var ck = document.getElementById('ck-'+id);
+    if(ck.checked){
+      ck.checked = false;
+      ck.dispatchEvent(new Event('change'));
+    }
+  });
+}
+
+// ── Teilnehmerliste (Sammelanmeldung) ────────────────────────────
+var tnCounter = 0;
+function addTeilnehmer(){
+  tnCounter++;
+  var id = 'tn-row-' + tnCounter;
+  var html =
+    '<div class="af-teilnehmer-row" id="'+id+'" style="border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'+
+        '<strong style="font-size:13px;color:var(--navy)">Teilnehmer</strong>'+
+        '<button type="button" class="af-tn-remove" onclick="removeTeilnehmer(\''+id+'\')" style="background:none;border:none;color:#dc2626;font-size:13px;font-weight:600;cursor:pointer">Entfernen</button>'+
+      '</div>'+
+      '<div class="af-row2">'+
+        '<div class="af-field"><label>Nachname *</label><input type="text" class="tn-nachname" placeholder="Mustermann" required></div>'+
+        '<div class="af-field"><label>Vorname *</label><input type="text" class="tn-vorname" placeholder="Max" required></div>'+
+      '</div>'+
+      '<div class="af-row2">'+
+        '<div class="af-field"><label>Geburtsdatum *</label><input type="date" class="tn-geburtsdatum" required></div>'+
+        '<div class="af-field"><label>Geburtsort *</label><input type="text" class="tn-geburtsort" placeholder="München" required></div>'+
+      '</div>'+
+      '<div class="af-row2">'+
+        '<div class="af-field"><label>E-Mail *</label><input type="email" class="tn-email" placeholder="teilnehmer@firma.de" required></div>'+
+        '<div class="af-field"><label>Telefon</label><input type="tel" class="tn-telefon" placeholder="+49 123 456789"></div>'+
+      '</div>'+
+    '</div>';
+  document.getElementById('af-teilnehmer-list').insertAdjacentHTML('beforeend', html);
+  updateTnRemoveButtons();
+}
+function removeTeilnehmer(id){
+  if(document.querySelectorAll('.af-teilnehmer-row').length <= 1) return;
+  var el = document.getElementById(id);
+  if(el) el.remove();
+  updateTnRemoveButtons();
+}
+function updateTnRemoveButtons(){
+  var rows = document.querySelectorAll('.af-teilnehmer-row');
+  rows.forEach(function(row){
+    row.querySelector('.af-tn-remove').style.display = rows.length <= 1 ? 'none' : '';
+  });
+}
+function buildTeilnehmerArray(){
+  var arr = [];
+  document.querySelectorAll('.af-teilnehmer-row').forEach(function(row){
+    arr.push({
+      nachname:     row.querySelector('.tn-nachname').value.trim(),
+      vorname:      row.querySelector('.tn-vorname').value.trim(),
+      geburtsdatum: row.querySelector('.tn-geburtsdatum').value,
+      geburtsort:   row.querySelector('.tn-geburtsort').value.trim(),
+      email:        row.querySelector('.tn-email').value.trim(),
+      telefon:      row.querySelector('.tn-telefon').value.trim()
+    });
+  });
+  return arr;
+}
+function validateTeilnehmer(){
+  var rows = document.querySelectorAll('.af-teilnehmer-row');
+  if(rows.length === 0) return false;
+  var ok = true;
+  rows.forEach(function(row){
+    if(!row.querySelector('.tn-nachname').value.trim() ||
+       !row.querySelector('.tn-vorname').value.trim() ||
+       !row.querySelector('.tn-geburtsdatum').value ||
+       !row.querySelector('.tn-geburtsort').value.trim() ||
+       !row.querySelector('.tn-email').value.trim()){
+      ok = false;
+    }
+  });
+  return ok;
+}
+
+['stufe1','stufe2','lasi'].forEach(function(id){
+  document.getElementById('ck-'+id).addEventListener('change',function(){
+    var sel = document.getElementById('sel-'+id);
+    sel.disabled = !this.checked;
+    if(!this.checked) sel.value = '';
+    document.getElementById('block-'+id).classList.toggle('active', this.checked);
+    if(id === 'stufe1') updateVorqualifikation();
+    if(this.checked) enforceSingleKurs(id);
+  });
+});
+
+function updateVorqualifikation(){
+  var stufe1 = document.getElementById('ck-stufe1').checked;
+  var stufe2 = document.getElementById('ck-stufe2').checked;
+  var vqDiv  = document.getElementById('stufe2-vorqualifikation');
+  var show = stufe2 && !stufe1;
+  vqDiv.style.display = show ? 'block' : 'none';
+  if(!show) document.getElementById('vq-hint').style.display = 'none';
+  updateNachweisUpload();
+}
+function validateVorqualifikation(){
+  var stufe1 = document.getElementById('ck-stufe1').checked;
+  var stufe2 = document.getElementById('ck-stufe2').checked;
+  var hint = document.getElementById('vq-hint');
+  if(!stufe2 || stufe1){ hint.style.display = 'none'; return true; }
+  var ok = document.getElementById('vq-bei-uns').checked || document.getElementById('vq-nicht-bei-uns').checked;
+  hint.style.display = ok ? 'none' : 'block';
+  return ok;
+}
+
+// ── Stufe-1-Nachweis-Upload (nur bei "Ja, bei einem anderen Anbieter") ──
+var nachweisBase64 = '';
+var nachweisDateiname = '';
+function updateNachweisUpload(){
+  var zeigen = document.getElementById('vq-nicht-bei-uns').checked &&
+               document.getElementById('stufe2-vorqualifikation').style.display !== 'none';
+  document.getElementById('vq-upload').style.display = zeigen ? 'block' : 'none';
+  if(!zeigen) document.getElementById('vq-upload-hint').style.display = 'none';
+}
+['vq-bei-uns','vq-nicht-bei-uns'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', updateNachweisUpload);
+});
+document.getElementById('vq-nachweis-datei').addEventListener('change', function(e){
+  nachweisBase64 = '';
+  nachweisDateiname = '';
+  document.getElementById('vq-upload-status').style.display = 'none';
+  var file = e.target.files[0];
+  if(!file) return;
+  var hint = document.getElementById('vq-upload-hint');
+  if(file.type === 'application/pdf'){
+    if(file.size > 4 * 1024 * 1024){
+      hint.textContent = '⚠ Die PDF-Datei ist zu groß (max. 4 MB). Bitte eine kleinere Datei wählen.';
+      hint.style.display = 'block';
+      e.target.value = '';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      nachweisBase64 = ev.target.result.split(',')[1];
+      nachweisDateiname = file.name;
+      hint.style.display = 'none';
+      document.getElementById('vq-upload-status').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // Bilder wie beim Praxisprüfungs-Foto verkleinern, damit der Flow-Aufruf klein bleibt
+    var reader2 = new FileReader();
+    reader2.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 1600;
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        nachweisBase64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+        nachweisDateiname = (file.name.replace(/\.[^.]+$/, '') || 'nachweis') + '.jpg';
+        hint.style.display = 'none';
+        document.getElementById('vq-upload-status').style.display = 'block';
+      };
+      img.src = ev.target.result;
+    };
+    reader2.readAsDataURL(file);
+  }
+});
+function validateNachweisUpload(){
+  var noetig = document.getElementById('ck-stufe2').checked &&
+               !document.getElementById('ck-stufe1').checked &&
+               document.getElementById('vq-nicht-bei-uns').checked;
+  if(!noetig) return true;
+  var ok = nachweisBase64.length > 0;
+  var hint = document.getElementById('vq-upload-hint');
+  if(!ok){
+    hint.textContent = '⚠ Bitte laden Sie Ihren Stufe-1-Nachweis hoch (max. 4 MB).';
+  }
+  hint.style.display = ok ? 'none' : 'block';
+  return ok;
+}
+document.getElementById('ck-training').addEventListener('change',function(){
+  document.getElementById('block-training').classList.toggle('active',this.checked);
+  if(this.checked) enforceSingleKurs('training');
+});
+document.getElementById('ck-unterweisung').addEventListener('change',function(){
+  document.getElementById('block-unterweisung').classList.toggle('active',this.checked);
+  if(this.checked) enforceSingleKurs('unterweisung');
+});
+function validateStufe2(){
+  var stufe2 = document.getElementById('ck-stufe2').checked;
+  var typenDiv = document.getElementById('stufe2-typen');
+  var hint = document.getElementById('stufe2-geraet-hint');
+  if(!stufe2){ hint.style.display='none'; typenDiv.classList.remove('geraet-fehler'); return true; }
+  var ok = document.getElementById('ck-schubmast').checked ||
+           document.getElementById('ck-komm').checked ||
+           document.getElementById('ck-schmal').checked;
+  hint.style.display = ok ? 'none' : 'block';
+  typenDiv.classList.toggle('geraet-fehler', !ok);
+  return ok;
+}
+document.getElementById('ck-stufe2').addEventListener('change',function(){
+  document.getElementById('stufe2-typen').style.display = this.checked ? 'block' : 'none';
+  if(this.checked) validateStufe2();
+  else validateStufe2();
+  updateVorqualifikation();
+});
+['ck-schubmast','ck-komm','ck-schmal'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', validateStufe2);
+});
+
+function weitererTeilnehmer(){
+  document.getElementById('af-success-msg').style.display = 'none';
+  document.getElementById('anmeldungForm').style.display = 'block';
+  ['af-nachname','af-vorname','af-email','af-telefon','af-geburtsdatum','af-geburtsort','af-firma','af-strasse','af-plz','af-ort'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('af-teilnehmer-list').innerHTML = '';
+  setKontaktTyp('privat');
+  document.getElementById('af-error').style.display = 'none';
+  var btn = document.querySelector('#anmeldungForm .af-submit');
+  btn.disabled = false;
+  btn.textContent = 'Anmeldung absenden';
+}
+
+document.getElementById('anmeldungForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var errEl = document.getElementById('af-error');
+  errEl.style.display = 'none';
+
+  var stufe1   = document.getElementById('ck-stufe1').checked;
+  var stufe2   = document.getElementById('ck-stufe2').checked;
+  var lasi     = document.getElementById('ck-lasi').checked;
+  var training = document.getElementById('ck-training').checked;
+  var unterweisung = document.getElementById('ck-unterweisung').checked;
+
+  if(!stufe1 && !stufe2 && !lasi && !training && !unterweisung){
+    errEl.textContent = 'Bitte wählen Sie mindestens eine Schulung aus.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if(kontaktTyp === 'gewerblich' && !document.getElementById('af-firma').value.trim()){
+    errEl.textContent = 'Bitte geben Sie Ihre Firma / Organisation an.';
+    errEl.style.display = 'block';
+    document.getElementById('af-firma').focus();
+    return;
+  }
+
+  if(kontaktTyp === 'gewerblich' && !validateTeilnehmer()){
+    errEl.textContent = 'Bitte füllen Sie für jeden Teilnehmer alle Felder aus (Nachname, Vorname, Geburtsdatum, Geburtsort, E-Mail).';
+    errEl.style.display = 'block';
+    document.getElementById('af-teilnehmer-section').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  var s1form = stufe1 ? document.getElementById('sel-stufe1').value : '';
+  var s2form = stufe2 ? document.getElementById('sel-stufe2').value : '';
+  var liform = lasi   ? document.getElementById('sel-lasi').value   : '';
+
+  if((stufe1 && !s1form)||(stufe2 && !s2form)||(lasi && !liform)){
+    errEl.textContent = 'Bitte wählen Sie für jede gebuchte Schulung ein Format.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  if(stufe2 && !validateStufe2()){
+    errEl.textContent = 'Bitte wählen Sie bei Stufe 2 mindestens einen Fahrzeugtyp aus (Schubmaststapler, Kommissionierer oder Schmalgangstapler).';
+    errEl.style.display = 'block';
+    document.getElementById('stufe2-typen').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  if(!validateVorqualifikation()){
+    errEl.textContent = 'Bitte geben Sie an, ob Sie Ihre Stufe-1-Ausbildung bereits absolviert haben.';
+    errEl.style.display = 'block';
+    document.getElementById('stufe2-vorqualifikation').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  if(!validateNachweisUpload()){
+    errEl.textContent = 'Bitte laden Sie Ihren Stufe-1-Nachweis hoch (Staplerschein oder Zertifikat).';
+    errEl.style.display = 'block';
+    document.getElementById('vq-upload').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  if(!document.getElementById('ck-datenschutz').checked){
+    errEl.textContent = 'Bitte bestätigen Sie die Datenschutzerklärung, bevor Sie fortfahren.';
+    errEl.style.display = 'block';
+    document.querySelector('.af-consent').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  if(!document.getElementById('ck-widerruf').checked){
+    errEl.textContent = 'Bitte bestätigen Sie die Widerrufsbelehrung, bevor Sie fortfahren.';
+    errEl.style.display = 'block';
+    document.getElementById('ck-widerruf').closest('.af-consent').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  var btn = e.target.querySelector('.af-submit');
+
+  if(unterweisung){
+    var uwPayload = {
+      firma:           document.getElementById('af-firma').value.trim(),
+      ansprechpartner: [document.getElementById('af-vorname').value.trim(), document.getElementById('af-nachname').value.trim()].filter(Boolean).join(' '),
+      email:           document.getElementById('af-email').value.trim(),
+      telefon:         document.getElementById('af-telefon').value.trim(),
+      adresse:         [document.getElementById('af-strasse').value.trim(), [document.getElementById('af-plz').value.trim(), document.getElementById('af-ort').value.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+      teilnehmer:      buildTeilnehmerArray()
+    };
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet…';
+    try {
+      var uwResp = await fetch(UNTERWEISUNG_BUCHUNG_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(uwPayload)
+      });
+      if(uwResp.ok || uwResp.status === 202){
+        document.getElementById('anmeldungForm').style.display = 'none';
+        document.getElementById('af-success-msg').style.display = 'block';
+        window.scrollTo({top:0, behavior:'smooth'});
+      } else {
+        throw new Error('Status: ' + uwResp.status);
+      }
+    } catch(err){
+      btn.disabled = false;
+      btn.textContent = 'Anmeldung absenden';
+      errEl.textContent = 'Fehler beim Senden — bitte per E-Mail melden: DanielEckmeier@Ausbildung1986.onmicrosoft.com';
+      errEl.style.display = 'block';
+    }
+    return;
+  }
+
+  var schulungen = [];
+  if(stufe1)   schulungen.push('Ausbildung Flurförderzeuge Stufe 1');
+  if(stufe2)   schulungen.push('Zusatzausbildung Stufe 2');
+  if(lasi)     schulungen.push('Ladungssicherung VDI 2700');
+  if(training) schulungen.push('Grundlagentraining');
+
+  var formen = [s1form, s2form, liform];
+  var schulungstyp = formen.indexOf('Elearning') >= 0 ? 'Elearning' :
+                     formen.indexOf('Online')    >= 0 ? 'Online' : 'Präsenz';
+
+  var stufe1BereitsBeiUns = stufe1 ? true :
+    (stufe2 ? document.getElementById('vq-bei-uns').checked : true);
+
+  var payload = {
+    anmeldungsart:           kontaktTyp === 'privat' ? 'Privatperson' : 'Gewerblich',
+    firma:                   kontaktTyp === 'gewerblich' ? document.getElementById('af-firma').value.trim() : '',
+    nachname:                document.getElementById('af-nachname').value.trim(),
+    vorname:                 document.getElementById('af-vorname').value.trim(),
+    email:                   document.getElementById('af-email').value.trim(),
+    telefon:                 document.getElementById('af-telefon').value.trim(),
+    geburtsdatum:            document.getElementById('af-geburtsdatum').value,
+    geburtsort:              document.getElementById('af-geburtsort').value.trim(),
+    strasse:                 document.getElementById('af-strasse').value.trim(),
+    plz:                     document.getElementById('af-plz').value.trim(),
+    ort:                     document.getElementById('af-ort').value.trim(),
+    stufe1_gebucht:          stufe1,
+    stufe1_schulungsform:    s1form,
+    stufe2_gebucht:          stufe2,
+    stufe2_schulungsform:    s2form,
+    stufe1_bereits_bei_uns:  stufe1BereitsBeiUns,
+    schubmast_gebucht:       stufe2 && document.getElementById('ck-schubmast').checked,
+    kommissionierer_gebucht: stufe2 && document.getElementById('ck-komm').checked,
+    schmalgang_gebucht:      stufe2 && document.getElementById('ck-schmal').checked,
+    lasi_gebucht:            lasi,
+    lasi_schulungsform:      liform,
+    training_gebucht:        training,
+    schulung:                schulungen.join(', '),
+    schulungstyp:            schulungstyp,
+    kursnummer:              _urlKursnummer,
+    kurs_sp_id:              _urlKursSpId,
+    datenschutz_einwilligung: true,
+    datenschutz_version:      '1.0',
+    widerruf_vorzeitiger_beginn: true,
+    widerruf_version:            '1.0',
+    ansprechpartner_vorname:  kontaktTyp === 'gewerblich' ? document.getElementById('af-vorname').value.trim() : '',
+    ansprechpartner_nachname: kontaktTyp === 'gewerblich' ? document.getElementById('af-nachname').value.trim() : '',
+    ansprechpartner_email:    kontaktTyp === 'gewerblich' ? document.getElementById('af-email').value.trim() : '',
+    ansprechpartner_telefon:  kontaktTyp === 'gewerblich' ? document.getElementById('af-telefon').value.trim() : '',
+    teilnehmer:               kontaktTyp === 'gewerblich' ? buildTeilnehmerArray() : [],
+    nachweis_stufe1_base64:    nachweisBase64,
+    nachweis_stufe1_dateiname: nachweisDateiname
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Wird gesendet…';
+
+  try {
+    var resp = await fetch(ANMELDUNG_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(resp.ok || resp.status === 202){
+      document.getElementById('anmeldungForm').style.display = 'none';
+      document.getElementById('af-success-msg').style.display = 'block';
+      window.scrollTo({top:0, behavior:'smooth'});
+    } else {
+      throw new Error('Status: ' + resp.status);
+    }
+  } catch(err){
+    btn.disabled = false;
+    btn.textContent = 'Anmeldung absenden';
+    errEl.textContent = 'Fehler beim Senden — bitte per E-Mail melden: DanielEckmeier@Ausbildung1986.onmicrosoft.com';
+    errEl.style.display = 'block';
+  }
+});
+</script>
+<script defer src="schriftgroesse.js"></script>
+<script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

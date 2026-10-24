@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angebot anfordern – ProDrive Akademie Niederbayern</title>
+<style>
+:root{
+  --blue:#1a4fa8;--blue-l:#2e75cc;--blue-d:#0d2d80;--blue-xl:#e8f0fb;
+  --navy:#16243f;--ink:#1a2330;--muted:#5a6a7a;--line:#e3e8f0;
+  --safety:#f07920;--white:#fff;--bg:#f7f9fb;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+  --shadow-md:0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 24px}
+.nav-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:90px;gap:16px}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.nav-logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--blue-l));display:flex;align-items:center;justify-content:center}
+.nav-logo-icon svg{width:22px;height:22px;fill:#fff}
+.nav-brand{font-size:16px;font-weight:700;color:var(--navy);line-height:1.2}
+.nav-brand span{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.nav-back{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.nav-back:hover{color:var(--blue)}
+
+/* HERO */
+.page-hero{background:linear-gradient(135deg,var(--navy),var(--blue-d));padding:40px 24px;text-align:center}
+.page-hero h1{font-size:clamp(22px,4vw,36px);font-weight:800;color:#fff;margin-bottom:8px}
+.page-hero p{font-size:15px;color:rgba(255,255,255,.75);max-width:500px;margin:0 auto}
+
+/* PROGRESS */
+.progress-wrap{background:#fff;border-bottom:1px solid var(--line);padding:20px 24px}
+.progress-inner{max-width:900px;margin:0 auto}
+.progress-steps{display:flex;align-items:center;gap:0}
+.step-item{display:flex;align-items:center;flex:1}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;border:2px solid var(--line);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:var(--muted);flex-shrink:0;transition:all .3s;
+}
+.step-dot.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.step-dot.done{background:var(--blue-xl);border-color:var(--blue);color:var(--blue)}
+.step-label{font-size:12px;color:var(--muted);margin-left:8px;white-space:nowrap}
+.step-label.active{color:var(--blue);font-weight:600}
+.step-line{flex:1;height:2px;background:var(--line);margin:0 8px;min-width:16px}
+.step-line.done{background:var(--blue)}
+@media(max-width:600px){.step-label{display:none}.step-line{min-width:8px}}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:32px 24px 80px}
+
+/* STEP CARD */
+.step-card{background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:32px;margin-bottom:24px;display:none}
+.step-card.active{display:block}
+.step-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.step-sub{font-size:14px;color:var(--muted);margin-bottom:28px}
+
+/* MODULE SELECTION */
+.module-stack{display:flex;flex-direction:column;gap:14px}
+.stufe2-row{display:flex;gap:14px;align-items:stretch}
+.stufe2-row .module-item{flex:0 0 260px}
+.device-panel{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:720px){
+  .stufe2-row{flex-direction:column}
+  .stufe2-row .module-item{flex:none}
+  .device-panel{grid-template-columns:1fr}
+}
+.module-item{
+  border:2px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;
+  transition:all .2s;background:#fff;position:relative;
+}
+.module-item:hover{border-color:var(--blue-l);background:var(--blue-xl)}
+.module-item.selected{border-color:var(--blue);background:var(--blue-xl)}
+.module-item input{position:absolute;opacity:0;width:0;height:0}
+.module-check{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--line);
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;transition:all .2s;
+}
+.module-item.selected .module-check{background:var(--blue);border-color:var(--blue);color:#fff}
+.module-icon{font-size:28px;margin-bottom:10px;display:block}
+.module-illustration{width:100%;max-width:160px;height:100px;object-fit:contain;display:block;margin-bottom:10px}
+.module-name{font-size:14px;font-weight:700;color:var(--navy)}
+.module-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.module-tag{font-size:11px;font-weight:700;background:var(--safety);color:#fff;border-radius:4px;padding:2px 6px;display:inline-block;margin-top:6px}
+
+/* FORMAT SELECTION */
+.format-section{margin-bottom:28px}
+.format-section-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.format-section-title span{font-size:13px;font-weight:400;color:var(--muted)}
+.format-options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.format-opt{
+  border:2px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;
+  text-align:center;transition:all .2s;background:#fff;
+}
+.format-opt:hover{border-color:var(--blue-l);background:var(--blue-xl)}
+.format-opt.selected{border-color:var(--blue);background:var(--blue-xl)}
+.format-opt input{display:none}
+.format-opt-icon{font-size:22px;margin-bottom:6px}
+.format-opt-name{font-size:13px;font-weight:700;color:var(--navy)}
+.format-opt-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+@media(max-width:500px){.format-options{grid-template-columns:1fr}}
+
+/* TEILNEHMER */
+.tn-wrap{display:flex;align-items:center;gap:16px;margin-top:8px}
+.tn-btn{
+  width:44px;height:44px;border-radius:10px;border:2px solid var(--line);
+  background:#fff;font-size:20px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+  color:var(--navy);
+}
+.tn-btn:hover{border-color:var(--blue);color:var(--blue)}
+.tn-num{font-size:32px;font-weight:800;color:var(--navy);width:76px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:4px 0;font-family:inherit;transition:border-color .15s}
+.tn-num:focus{outline:none;border-color:var(--blue)}
+.tn-num::-webkit-inner-spin-button,.tn-num::-webkit-outer-spin-button{opacity:1}
+.tn-label{font-size:14px;color:var(--muted)}
+.tn-hint{margin-top:16px;background:var(--blue-xl);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--blue-d)}
+
+/* KONTAKT */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:13px;font-weight:600;color:var(--navy)}
+.form-field input,.form-field textarea{
+  padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  font-size:14px;font-family:inherit;color:var(--ink);background:#fff;
+  transition:border-color .15s;
+}
+.form-field input:focus,.form-field textarea:focus{outline:none;border-color:var(--blue)}
+.form-field textarea{resize:vertical;min-height:80px}
+.kt-wrap{display:flex;gap:12px}
+.kt-btn{flex:1;padding:14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--navy);cursor:pointer;transition:all .15s;font-family:inherit}
+.kt-btn:hover{border-color:var(--blue-l);background:var(--blue-xl)}
+.kt-btn.selected{border-color:var(--blue);background:var(--blue-xl);color:var(--blue-d)}
+
+/* ZUSAMMENFASSUNG */
+.summary-block{background:var(--bg);border-radius:12px;padding:20px;margin-bottom:16px}
+.summary-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.summary-row:last-child{border-bottom:none}
+.summary-row-key{color:var(--muted)}
+.summary-row-val{font-weight:600;color:var(--navy)}
+.summary-format-tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--blue-xl);color:var(--blue);font-weight:600}
+.sum-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+.sum-table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:0 0 8px;border-bottom:2px solid var(--line)}
+.sum-table td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.sum-table td:nth-child(3),.sum-table td:nth-child(4){text-align:right;white-space:nowrap;font-weight:600;color:var(--navy)}
+.sum-table th:nth-child(3),.sum-table th:nth-child(4){text-align:right}
+.sum-totals{border-top:2px solid var(--line);padding-top:10px;margin-top:4px}
+.sum-tot-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.sum-tot-row.rabatt{color:#e65c00;font-weight:600}
+.sum-tot-row.gesamt{font-size:17px;font-weight:800;color:var(--navy);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.info-box{background:#fff3e0;border-left:3px solid var(--safety);border-radius:0 10px 10px 0;padding:14px 16px;font-size:13px;color:var(--ink);margin-top:16px}
+
+/* NAVIGATION BUTTONS */
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px}
+.btn-back{padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;transition:all .15s}
+.btn-back:hover{border-color:var(--navy);background:var(--bg)}
+.btn-next{padding:12px 28px;border-radius:10px;font-size:14px;font-weight:700;background:var(--blue);color:#fff;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:8px}
+.btn-next:hover{background:var(--blue-d);transform:translateY(-1px)}
+.btn-next:disabled{background:var(--muted);cursor:not-allowed;transform:none}
+.btn-submit{padding:14px 32px;border-radius:10px;font-size:15px;font-weight:700;background:var(--safety);color:#fff;cursor:pointer;border:none;transition:all .15s}
+.btn-submit:hover{background:#d4620a;transform:translateY(-1px)}
+
+/* SUCCESS */
+.success-card{background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:48px 32px;text-align:center;display:none}
+.success-icon{font-size:56px;margin-bottom:20px}
+.success-title{font-size:24px;font-weight:800;color:var(--navy);margin-bottom:10px}
+.success-sub{font-size:15px;color:var(--muted);max-width:400px;margin:0 auto 28px}
+.btn-home{display:inline-block;padding:12px 28px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px}
+
+/* ERROR */
+.error-msg{font-size:13px;color:#c0392b;margin-top:6px;display:none}
+.field-error input,.field-error textarea{border-color:#c0392b}
+.field-error .error-msg{display:block}
+
+/* SPINNER */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="index.html">
+      <img src="logos/logo_haupt_transparent.png" alt="ProDrive Akademie Niederbayern" style="height:80px;object-fit:contain">
+    </a>
+    <a class="nav-back" href="index.html">← Zurück zur Startseite</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <h1>Angebot anfordern</h1>
+  <p>Stellen Sie Ihre Schulung individuell zusammen — wir schicken Ihnen ein Angebot direkt per E-Mail.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-steps" id="progressSteps">
+      <div class="step-item">
+        <div class="step-dot active" id="dot1">1</div>
+        <div class="step-label active" id="lbl1">Schulungen</div>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-item">
+        <div class="step-dot" id="dot2">2</div>
+        <div class="step-label" id="lbl2">Format</div>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-item">
+        <div class="step-dot" id="dot3">3</div>
+        <div class="step-label" id="lbl3">Teilnehmer</div>
+      </div>
+      <div class="step-line" id="line3"></div>
+      <div class="step-item">
+        <div class="step-dot" id="dot4">4</div>
+        <div class="step-label" id="lbl4">Kontakt</div>
+      </div>
+      <div class="step-line" id="line4"></div>
+      <div class="step-item">
+        <div class="step-dot" id="dot5">5</div>
+        <div class="step-label" id="lbl5">Übersicht</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SCHRITT 1: SCHULUNGEN -->
+  <div class="step-card active" id="step1">
+    <div class="step-title">Welche Schulungen benötigen Sie?</div>
+    <div class="step-sub">Wählen Sie alle gewünschten Schulungen aus — Mehrfachauswahl möglich.</div>
+    <div class="module-stack">
+
+      <div class="module-item" id="mod-stufe1" onclick="toggleModule('stufe1')">
+        <div class="module-check" id="chk-stufe1">✓</div>
+        <img class="module-illustration" src="format_icons/kurs_stufe1.png" alt="">
+        <div class="module-name">Stufe 1 — Allgemein</div>
+        <div class="module-desc">Grundausbildung für alle Flurförderzeuge nach DGUV 308-001</div>
+      </div>
+
+      <div class="stufe2-row">
+        <div class="module-item" id="mod-stufe2" onclick="toggleStufe2()">
+          <div class="module-check" id="chk-stufe2"></div>
+          <img class="module-illustration" src="format_icons/kurs_stufe2.png" alt="">
+          <div class="module-name">Stufe 2 — Sondergeräte</div>
+          <div class="module-desc">Zusatzausbildung für Sondergeräte — Gerät(e) rechts auswählen</div>
+        </div>
+
+        <div class="device-panel" id="devicePanel" style="display:none">
+          <div class="module-item device-card" id="mod-schubmast" onclick="toggleModule('schubmast')">
+            <div class="module-check" id="chk-schubmast"></div>
+            <span class="module-icon">📦</span>
+            <div class="module-name">Schubmast</div>
+            <div class="module-desc">Zusatzausbildung für Schubmaststapler</div>
+          </div>
+
+          <div class="module-item device-card" id="mod-kommissionierer" onclick="toggleModule('kommissionierer')">
+            <div class="module-check" id="chk-kommissionierer"></div>
+            <span class="module-icon">🔧</span>
+            <div class="module-name">Kommissionierer</div>
+            <div class="module-desc">Zusatzausbildung für Kommissionierstapler</div>
+          </div>
+
+          <div class="module-item device-card" id="mod-schmalgang" onclick="toggleModule('schmalgang')">
+            <div class="module-check" id="chk-schmalgang"></div>
+            <span class="module-icon">↔️</span>
+            <div class="module-name">Schmalgang</div>
+            <div class="module-desc">Zusatzausbildung für Schmalgangstapler</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-item" id="mod-lasi" onclick="toggleModule('lasi')">
+        <div class="module-check" id="chk-lasi"></div>
+        <img class="module-illustration" src="format_icons/kurs_lasi.png" alt="">
+        <div class="module-name">Ladungssicherung</div>
+        <div class="module-desc">Schulung nach VDI 2700 / DGUV</div>
+      </div>
+
+    </div>
+    <div class="step-nav">
+      <a class="btn-back" href="index.html" style="text-decoration:none;display:inline-block">← Zurück zur Startseite</a>
+      <button class="btn-next" onclick="goStep(2)">Weiter <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 2: FORMAT -->
+  <div class="step-card" id="step2">
+    <div class="step-title">Wie soll die Theorie vermittelt werden?</div>
+    <div class="step-sub">Wählen Sie für jede Schulung das gewünschte Format. Die praktische Prüfung findet immer vor Ort statt.</div>
+    <div id="formatSections"></div>
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(1)">← Zurück</button>
+      <button class="btn-next" onclick="goStep(3)">Weiter <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 3: TEILNEHMER -->
+  <div class="step-card" id="step3">
+    <div class="step-title">Wie viele Teilnehmer?</div>
+    <div class="step-sub">Geben Sie die Anzahl der Teilnehmer an. Bei Gruppen ab 5 Personen sprechen Sie uns gerne auf Gruppenkonditionen an.</div>
+    <div class="tn-wrap">
+      <button class="tn-btn" onclick="changetn(-1)">−</button>
+      <input type="number" class="tn-num" id="tnNum" value="1" min="1" max="50" inputmode="numeric">
+      <button class="tn-btn" onclick="changetn(1)">+</button>
+      <div class="tn-label">Personen</div>
+    </div>
+    <div class="tn-hint" id="tnHint">🎉 Gruppenrabatt: 5–9 Pers. = <strong>10%</strong> · 10–19 Pers. = <strong>15%</strong> · 20+ Pers. = <strong>20%</strong></div>
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(2)">← Zurück</button>
+      <button class="btn-next" onclick="goStep(4)">Weiter <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 4: KONTAKT -->
+  <div class="step-card" id="step4">
+    <div class="step-title">Ihre Kontaktdaten</div>
+    <div class="step-sub">Das Angebot wird automatisch an Ihre E-Mail-Adresse geschickt.</div>
+    <div class="form-grid">
+      <div class="form-field full">
+        <label>Ich bin *</label>
+        <div class="kt-wrap">
+          <button type="button" class="kt-btn selected" id="kt-privat" onclick="setKontaktTyp('privat')">🙋 Privatperson</button>
+          <button type="button" class="kt-btn" id="kt-gewerblich" onclick="setKontaktTyp('gewerblich')">🏢 Gewerblich</button>
+        </div>
+      </div>
+      <div class="form-field" id="ff-vorname">
+        <label>Vorname *</label>
+        <input type="text" id="inp-vorname" placeholder="Max">
+        <div class="error-msg">Bitte geben Sie Ihren Vornamen ein.</div>
+      </div>
+      <div class="form-field" id="ff-nachname">
+        <label>Nachname *</label>
+        <input type="text" id="inp-nachname" placeholder="Mustermann">
+        <div class="error-msg">Bitte geben Sie Ihren Nachnamen ein.</div>
+      </div>
+      <div class="form-field full" id="ff-firma">
+        <label>Firma / Organisation *</label>
+        <input type="text" id="inp-firma" placeholder="Muster GmbH">
+        <div class="error-msg">Bitte geben Sie Ihren Firmennamen ein.</div>
+      </div>
+      <div class="form-field full" id="ff-email">
+        <label>E-Mail-Adresse *</label>
+        <input type="email" id="inp-email" placeholder="max.mustermann@firma.de">
+        <div class="error-msg">Bitte geben Sie eine gültige E-Mail-Adresse ein.</div>
+      </div>
+      <div class="form-field full">
+        <label>Telefonnummer (optional)</label>
+        <input type="tel" id="inp-tel" placeholder="+49 123 456789">
+      </div>
+      <div class="form-field full" id="ff-strasse">
+        <label id="lbl-strasse">Straße und Hausnummer *</label>
+        <input type="text" id="inp-strasse" placeholder="Musterstraße 12">
+        <div class="error-msg">Bitte geben Sie Ihre Straße und Hausnummer ein.</div>
+      </div>
+      <div class="form-field" id="ff-plz">
+        <label>PLZ *</label>
+        <input type="text" id="inp-plz" placeholder="94436">
+        <div class="error-msg">Bitte geben Sie Ihre PLZ ein.</div>
+      </div>
+      <div class="form-field" id="ff-ort">
+        <label>Ort *</label>
+        <input type="text" id="inp-ort" placeholder="Simbach">
+        <div class="error-msg">Bitte geben Sie Ihren Ort ein.</div>
+      </div>
+      <div class="form-field full">
+        <label>Anmerkungen (optional)</label>
+        <textarea id="inp-notiz" placeholder="z.B. gewünschter Zeitraum, besondere Anforderungen…"></textarea>
+      </div>
+    </div>
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(3)">← Zurück</button>
+      <button class="btn-next" onclick="goStep(5)">Weiter <span>→</span></button>
+    </div>
+  </div>
+
+  <!-- SCHRITT 5: ÜBERSICHT -->
+  <div class="step-card" id="step5">
+    <div class="step-title">Übersicht & Absenden</div>
+    <div class="step-sub">Bitte prüfen Sie Ihre Angaben. Nach dem Absenden erhalten Sie das Angebot per E-Mail.</div>
+
+    <div class="summary-block">
+      <div class="summary-label">Gewählte Schulungen</div>
+      <div id="sumModules"></div>
+    </div>
+
+    <div class="summary-block">
+      <div class="summary-label">Teilnehmer & Kontakt</div>
+      <div id="sumKontakt"></div>
+    </div>
+
+    <div class="info-box">
+      Nach dem Absenden erhalten Sie innerhalb von <strong>24 Stunden</strong> ein individuelles Angebot per E-Mail. Bei Fragen erreichen Sie uns jederzeit.
+    </div>
+
+    <div class="step-nav">
+      <button class="btn-back" onclick="goStep(4)">← Zurück</button>
+      <button class="btn-submit" id="btnSubmit" onclick="submitAngebot()">Angebot anfordern</button>
+    </div>
+  </div>
+
+  <!-- ERFOLG -->
+  <div class="success-card" id="successCard">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Anfrage erfolgreich gesendet!</div>
+    <div class="success-sub">Ihr persönliches Angebot ist auf dem Weg zu Ihrer E-Mail-Adresse. Bitte prüfen Sie auch Ihren Spam-Ordner.</div>
+    <a class="btn-home" href="index.html">Zurück zur Startseite</a>
+  </div>
+
+</div>
+
+<script>
+// ── Preise (intern, nicht angezeigt) ──────────────────────────
+var PREISE = {
+  stufe1:        {flex:239, online:279, praesenz:319},
+  schubmast:     {flex:149, online:179, praesenz:199},
+  kommissionierer:{flex:149, online:179, praesenz:199},
+  schmalgang:    {flex:149, online:179, praesenz:199},
+  lasi:          {flex:169, online:219, praesenz:259}
+};
+
+var MODULE_NAMEN = {
+  stufe1:'Stufe 1 — Allgemein',
+  schubmast:'Stufe 2 — Schubmast',
+  kommissionierer:'Stufe 2 — Kommissionierer',
+  schmalgang:'Stufe 2 — Schmalgang',
+  lasi:'Ladungssicherung'
+};
+
+var FORMAT_NAMEN = {flex:'Flex (E-Learning)', online:'Online-Schulung', praesenz:'Präsenzschulung'};
+
+// ── State ──────────────────────────────────────────────────────
+var selected = {stufe1:true, stufe2:false, schubmast:false, kommissionierer:false, schmalgang:false, lasi:false};
+var DEVICE_KEYS = ['schubmast','kommissionierer','schmalgang'];
+var formats  = {stufe1:'flex', schubmast:'flex', kommissionierer:'flex', schmalgang:'flex', lasi:'flex'};
+var teilnehmer = 1;
+var currentStep = 1;
+
+// Power Automate Flow URL (hier eintragen wenn Flow fertig)
+var FLOW_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/12/workflows/b8b4d34e2e3a4bf7abd475ab44e2c603/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=MCJLmUh-xNayKiOZRPEAwhNTUnmAkySAWeJjYK4v9pg';
+
+// ── Module ─────────────────────────────────────────────────────
+function toggleModule(id){
+  selected[id] = !selected[id];
+  var el = document.getElementById('mod-'+id);
+  var chk = document.getElementById('chk-'+id);
+  el.classList.toggle('selected', selected[id]);
+  chk.textContent = selected[id] ? '✓' : '';
+}
+
+function toggleStufe2(){
+  selected.stufe2 = !selected.stufe2;
+  document.getElementById('mod-stufe2').classList.toggle('selected', selected.stufe2);
+  document.getElementById('chk-stufe2').textContent = selected.stufe2 ? '✓' : '';
+  document.getElementById('devicePanel').style.display = selected.stufe2 ? 'grid' : 'none';
+  if(!selected.stufe2){
+    DEVICE_KEYS.forEach(function(id){
+      if(selected[id]){
+        selected[id] = false;
+        document.getElementById('mod-'+id).classList.remove('selected');
+        document.getElementById('chk-'+id).textContent = '';
+      }
+    });
+  }
+}
+
+// Init Stufe1 als vorausgewählt
+document.getElementById('mod-stufe1').classList.add('selected');
+document.getElementById('chk-stufe1').textContent = '✓';
+
+// ── Schritte ───────────────────────────────────────────────────
+function goStep(n){
+  if(n === 2){
+    var any = selected.stufe1 || selected.lasi || DEVICE_KEYS.some(function(id){return selected[id];});
+    if(!any){ alert('Bitte wählen Sie mindestens eine Schulung aus.'); return; }
+    if(selected.stufe2 && !DEVICE_KEYS.some(function(id){return selected[id];})){
+      alert('Bitte wählen Sie mindestens ein Stufe-2-Gerät aus:\nSchubmast, Kommissionierer oder Schmalgang.');
+      return;
+    }
+    buildFormatSections();
+  }
+  if(n === 5){
+    if(!validateKontakt()) return;
+    buildSummary();
+  }
+  document.getElementById('step'+currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step'+n).classList.add('active');
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(){
+  for(var i=1;i<=5;i++){
+    var dot = document.getElementById('dot'+i);
+    var lbl = document.getElementById('lbl'+i);
+    dot.className = 'step-dot' + (i===currentStep?' active':(i<currentStep?' done':''));
+    lbl.className = 'step-label' + (i===currentStep?' active':'');
+    if(i<5){
+      var line = document.getElementById('line'+i);
+      line.className = 'step-line' + (i<currentStep?' done':'');
+    }
+  }
+}
+
+// ── Format Sektionen ───────────────────────────────────────────
+function buildFormatSections(){
+  var container = document.getElementById('formatSections');
+  container.innerHTML = '';
+  var order = ['stufe1','schubmast','kommissionierer','schmalgang','lasi'];
+  order.forEach(function(id){
+    if(!selected[id]) return;
+    var sec = document.createElement('div');
+    sec.className = 'format-section';
+    sec.innerHTML =
+      '<div class="format-section-title">'+MODULE_NAMEN[id]+' <span>— Wie soll die Theorie stattfinden?</span></div>'+
+      '<div class="format-options">'+
+        formatOpt(id,'flex','💻','Flex','E-Learning — Trainer per WhatsApp &amp; E-Mail erreichbar (24 Std.)')+
+        formatOpt(id,'online','🎥','Online','Live-Unterricht per Video')+
+        formatOpt(id,'praesenz','🏭','Präsenz','Vor Ort beim Kunden')+
+      '</div>';
+    container.appendChild(sec);
+    selectFormat(id, formats[id]);
+  });
+}
+
+function formatOpt(modId, fmtId, icon, name, desc){
+  return '<div class="format-opt" id="fopt-'+modId+'-'+fmtId+'" onclick="selectFormat(\''+modId+'\',\''+fmtId+'\')">'+
+    '<div class="format-opt-icon">'+icon+'</div>'+
+    '<div class="format-opt-name">'+name+'</div>'+
+    '<div class="format-opt-desc">'+desc+'</div>'+
+  '</div>';
+}
+
+function selectFormat(modId, fmtId){
+  formats[modId] = fmtId;
+  ['flex','online','praesenz'].forEach(function(f){
+    var el = document.getElementById('fopt-'+modId+'-'+f);
+    if(el) el.classList.toggle('selected', f===fmtId);
+  });
+}
+
+// ── Teilnehmer ─────────────────────────────────────────────────
+function changetn(d){
+  teilnehmer = Math.max(1, Math.min(50, teilnehmer + d));
+  document.getElementById('tnNum').value = teilnehmer;
+  document.getElementById('tnHint').style.display = teilnehmer >= 5 ? 'block' : 'none';
+}
+document.getElementById('tnHint').style.display = 'none';
+document.getElementById('tnNum').addEventListener('input', function(){
+  var v = parseInt(this.value, 10);
+  if(isNaN(v)) return;
+  teilnehmer = Math.max(1, Math.min(50, v));
+  document.getElementById('tnHint').style.display = teilnehmer >= 5 ? 'block' : 'none';
+});
+document.getElementById('tnNum').addEventListener('blur', function(){
+  this.value = teilnehmer;
+});
+
+// ── Kontakttyp (Privat/Gewerblich) ─────────────────────────────
+var kontaktTyp = 'privat';
+function setKontaktTyp(t){
+  kontaktTyp = t;
+  document.getElementById('kt-privat').classList.toggle('selected', t==='privat');
+  document.getElementById('kt-gewerblich').classList.toggle('selected', t==='gewerblich');
+  document.getElementById('ff-firma').style.display = t==='privat' ? 'none' : '';
+  document.getElementById('lbl-strasse').textContent = t==='privat' ? 'Straße und Hausnummer *' : 'Firmenanschrift – Straße und Hausnummer *';
+}
+setKontaktTyp('privat');
+
+// ── Validierung ────────────────────────────────────────────────
+function validateKontakt(){
+  var ok = true;
+  function check(id, ffId, cond){
+    var ff = document.getElementById(ffId);
+    ff.classList.toggle('field-error', !cond);
+    if(!cond) ok = false;
+  }
+  check('inp-vorname','ff-vorname', document.getElementById('inp-vorname').value.trim().length > 0);
+  check('inp-nachname','ff-nachname', document.getElementById('inp-nachname').value.trim().length > 0);
+  check('inp-firma','ff-firma', kontaktTyp==='privat' || document.getElementById('inp-firma').value.trim().length > 0);
+  var email = document.getElementById('inp-email').value.trim();
+  check('inp-email','ff-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  check('inp-strasse','ff-strasse', document.getElementById('inp-strasse').value.trim().length > 0);
+  check('inp-plz','ff-plz', document.getElementById('inp-plz').value.trim().length > 0);
+  check('inp-ort','ff-ort', document.getElementById('inp-ort').value.trim().length > 0);
+  return ok;
+}
+
+// ── Rabattlogik ────────────────────────────────────────────────
+function getRabatt(n){
+  if(n >= 20) return 20;
+  if(n >= 10) return 15;
+  if(n >= 5)  return 10;
+  return 0;
+}
+
+// ── Zusammenfassung ────────────────────────────────────────────
+function buildSummary(){
+  var order = ['stufe1','schubmast','kommissionierer','schmalgang','lasi'];
+  var netto = 0;
+
+  var rows = '';
+  order.forEach(function(id){
+    if(!selected[id]) return;
+    var preis = PREISE[id][formats[id]];
+    var zeile = preis * teilnehmer;
+    netto += zeile;
+    rows += '<tr>'+
+      '<td>'+MODULE_NAMEN[id]+'</td>'+
+      '<td><span class="summary-format-tag">'+FORMAT_NAMEN[formats[id]]+'</span></td>'+
+      '<td>'+preis+' €</td>'+
+      '<td>'+zeile+' €</td>'+
+    '</tr>';
+  });
+
+  var rabattProzent = getRabatt(teilnehmer);
+  var rabattBetrag  = Math.round(netto * rabattProzent / 100);
+  var gesamt        = netto - rabattBetrag;
+
+  var totals = '<div class="sum-totals">'+
+    '<div class="sum-tot-row"><span>Zwischensumme ('+teilnehmer+' Pers.)</span><span>'+netto+' €</span></div>';
+  if(rabattProzent > 0){
+    totals += '<div class="sum-tot-row rabatt"><span>Gruppenrabatt '+rabattProzent+'%</span><span>−'+rabattBetrag+' €</span></div>';
+  }
+  totals += '<div class="sum-tot-row gesamt"><span>Gesamtpreis</span><span>'+gesamt+' €</span></div></div>';
+
+  document.getElementById('sumModules').innerHTML =
+    '<table class="sum-table"><thead><tr>'+
+    '<th>Schulung</th><th>Format</th><th>Preis/Pers.</th><th>Gesamt</th>'+
+    '</tr></thead><tbody>'+rows+'</tbody></table>'+totals;
+
+  // Für Payload speichern
+  window._pay = { netto:netto, rabattProzent:rabattProzent, rabattBetrag:rabattBetrag, gesamt:gesamt };
+
+  var k = '<div class="summary-row"><span class="summary-row-key">Teilnehmer</span><span class="summary-row-val">'+teilnehmer+' Person'+(teilnehmer>1?'en':'')+'</span></div>'+
+    '<div class="summary-row"><span class="summary-row-key">Name</span><span class="summary-row-val">'+
+      document.getElementById('inp-vorname').value.trim()+' '+document.getElementById('inp-nachname').value.trim()+'</span></div>'+
+    '<div class="summary-row"><span class="summary-row-key">Firma</span><span class="summary-row-val">'+(kontaktTyp==='privat' ? 'Privatperson' : document.getElementById('inp-firma').value.trim())+'</span></div>'+
+    '<div class="summary-row"><span class="summary-row-key">E-Mail</span><span class="summary-row-val">'+document.getElementById('inp-email').value.trim()+'</span></div>';
+  document.getElementById('sumKontakt').innerHTML = k;
+}
+
+// ── Bilder als Base64 vorausladen ────────────────────────────────
+var _imgCache = {};
+function loadB64(url){
+  if(_imgCache[url]) return Promise.resolve(_imgCache[url]);
+  return fetch(url).then(function(r){return r.blob();}).then(function(blob){
+    return new Promise(function(resolve){
+      var rd = new FileReader();
+      rd.onloadend = function(){ _imgCache[url]=rd.result; resolve(rd.result); };
+      rd.readAsDataURL(blob);
+    });
+  });
+}
+function preloadImages(){
+  var base = window.location.href.substring(0,window.location.href.lastIndexOf('/')+1);
+  return Promise.all([
+    loadB64(base+'logos/logo_haupt.jpg'),
+    loadB64(base+'IMG_0416.PNG')
+  ]);
+}
+
+// ── Datumsformat ────────────────────────────────────────────────
+function fmtDate(d){
+  return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+}
+function fmtEuro(n){
+  return Number(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+}
+
+// ── PDF generieren (pdfmake – kein Canvas-Rendering) ────────────
+function generatePDF(data){
+  if(typeof pdfMake === 'undefined') return Promise.reject(new Error('pdfMake nicht geladen'));
+  return preloadImages().then(function(imgs){
+    var logoB64 = imgs[0];
+    var sigB64  = imgs[1];
+    var now = new Date();
+    var gueltig = new Date(now.getTime()+30*24*3600*1000);
+
+    // Schulungen-Tabelle
+    var tableBody = [[
+      {text:'POS.', style:'th', alignment:'center'},
+      {text:'SCHULUNGSBEZEICHNUNG', style:'th'},
+      {text:'FORMAT', style:'th', alignment:'center'},
+      {text:'ANZ.', style:'th', alignment:'center'},
+      {text:'PREIS/PERS.', style:'th', alignment:'right'},
+      {text:'GESAMT', style:'th', alignment:'right'}
+    ]];
+    data.schulungen.forEach(function(s,i){
+      tableBody.push([
+        {text:(i+1).toString(), alignment:'center', fontSize:9},
+        {text:s.name, bold:true, fontSize:9},
+        {text:s.formatName, alignment:'center', fontSize:9},
+        {text:data.teilnehmer.toString(), alignment:'center', fontSize:9},
+        {text:fmtEuro(s.preisProPerson), alignment:'right', fontSize:9},
+        {text:fmtEuro(s.gesamtZeile), alignment:'right', bold:true, fontSize:9}
+      ]);
+    });
+
+    // Summen-Tabelle (separat, rechts ausgerichtet)
+    var totalsBody = [[
+      {text:'Zwischensumme (netto)', alignment:'right', fontSize:9, color:'#6b7280'},
+      {text:fmtEuro(data.gesamtNetto), alignment:'right', fontSize:9}
+    ]];
+    if(data.rabattProzent>0){
+      totalsBody.push([
+        {text:'Gruppenrabatt '+data.rabattProzent+'%', alignment:'right', fontSize:9, color:'#16a34a', bold:true},
+        {text:'- '+fmtEuro(data.rabattBetrag), alignment:'right', fontSize:9, color:'#16a34a', bold:true}
+      ]);
+    }
+    totalsBody.push([
+      {text:'Gesamtbetrag', alignment:'right', fontSize:11, bold:true, color:'#16243f', border:[false,true,false,false]},
+      {text:fmtEuro(data.gesamtGesamt), alignment:'right', fontSize:11, bold:true, color:'#16243f', border:[false,true,false,false]}
+    ]);
+
+    var notizBlock = data.notiz
+      ? [{text:[{text:'Anmerkungen: ', bold:true},{text:data.notiz}], fontSize:9, margin:[0,0,0,8]}]
+      : [];
+
+    var docDef = {
+      pageSize:'A4',
+      pageMargins:[40,40,40,55],
+      content:[
+        // Logo + Firmenkopf
+        {columns:[
+          {image:logoB64, width:150},
+          {alignment:'right', stack:[
+            {text:'ProDrive Akademie Niederbayern', bold:true, fontSize:13, color:'#16243f'},
+            {text:'Daniel Eckmeier', fontSize:9, color:'#6b7280'},
+            {text:'Am Schwimmbad 12 · 94436 Simbach', fontSize:9, color:'#6b7280'},
+            {text:'info@prodrive-akademie.de', fontSize:9, color:'#6b7280'}
+          ]}
+        ], margin:[0,0,0,6]},
+        // Trennlinie
+        {canvas:[{type:'line',x1:0,y1:5,x2:515,y2:5,lineWidth:2.5,lineColor:'#16243f'}], margin:[0,0,0,10]},
+        // Empfänger + Angebot-Infos
+        {columns:[
+          {width:'56%', stack:[
+            {text:'AN', fontSize:7, color:'#6b7280', margin:[0,0,0,5]},
+            {text:data.firma, bold:true, fontSize:11, color:'#16243f'},
+            {text:data.vorname+' '+data.nachname, fontSize:9.5, color:'#16243f'},
+            {text:data.strasse, fontSize:9, color:'#16243f'},
+            {text:data.plz+' '+data.ort, fontSize:9, color:'#16243f'},
+            ...(data.telefon ? [{text:data.telefon, fontSize:9, color:'#16243f'}] : []),
+            {text:data.email, fontSize:9, color:'#2563eb'}
+          ]},
+          {width:'42%', margin:[10,0,0,0],
+            table:{widths:['auto','*'], body:[
+              [{text:'Angebot-Nr.:', bold:true, fontSize:9},{text:data.angebotNummer, fontSize:9, color:'#6b7280'}],
+              [{text:'Datum:', bold:true, fontSize:9},{text:fmtDate(now), fontSize:9, color:'#6b7280'}],
+              [{text:'Gültig bis:', bold:true, fontSize:9},{text:fmtDate(gueltig), fontSize:9, color:'#6b7280'}],
+              [{text:'Teilnehmer:', bold:true, fontSize:9},{text:data.teilnehmer+' Person'+(data.teilnehmer>1?'en':''), fontSize:9, color:'#6b7280'}]
+            ]}, layout:'noBorders'}
+        ], margin:[0,0,0,14]},
+        // Überschrift
+        {text:'ANGEBOT', fontSize:20, bold:true, color:'#16243f', margin:[0,0,0,5]},
+        {text:'Sehr geehrte Damen und Herren,', fontSize:10, color:'#16243f', margin:[0,0,0,3]},
+        {text:'wir freuen uns, Ihnen folgende Schulungsleistungen anbieten zu dürfen:', fontSize:10, color:'#6b7280', margin:[0,0,0,10]},
+        // Schulungen-Tabelle
+        {table:{headerRows:1, widths:[18,'*',80,22,54,58], body:tableBody},
+          layout:{
+            hLineWidth:function(i){return i===0?0:0.5;},
+            vLineWidth:function(){return 0;},
+            hLineColor:function(){return '#e5e7eb';},
+            fillColor:function(row){if(row===0)return '#16243f'; return row%2===0?'#f8faff':null;},
+            paddingLeft:function(){return 6;}, paddingRight:function(){return 6;},
+            paddingTop:function(){return 5;}, paddingBottom:function(){return 5;}
+          }, margin:[0,0,0,4]},
+        // Summen
+        {table:{widths:['*',115], body:totalsBody}, layout:'noBorders', margin:[0,0,0,14]},
+        ...notizBlock,
+        {text:'Wir freuen uns auf eine erfolgreiche Zusammenarbeit. Bei Fragen stehen wir Ihnen jederzeit gerne zur Verfügung.', fontSize:10, color:'#16243f', margin:[0,0,0,14]},
+        // Unterschrift
+        {text:'Mit freundlichen Grüßen', fontSize:10, color:'#6b7280', margin:[0,0,0,5]},
+        {image:sigB64, width:90, margin:[0,0,0,2]},
+        {canvas:[{type:'line',x1:0,y1:0,x2:155,y2:0,lineWidth:1.5,lineColor:'#16243f'}], margin:[0,0,0,3]},
+        {text:'Daniel Eckmeier', bold:true, fontSize:10, color:'#16243f'},
+        {text:'Ausbilder & Inhaber · ProDrive Akademie Niederbayern', fontSize:8, color:'#6b7280', italics:true},
+        // §19 + Konditionen (Kleingedrucktes)
+        {canvas:[{type:'line',x1:0,y1:0,x2:515,y2:0,lineWidth:0.5,lineColor:'#e5e7eb'}], margin:[0,18,0,10]},
+        {text:'Gemäß §19 UStG wird keine Umsatzsteuer berechnet.', bold:true, fontSize:8.5, color:'#6b7280', margin:[0,0,0,4]},
+        {text:'Alle Schulungen werden nach DGUV Grundsatz 308-001 bzw. VDI 2700 ff. durchgeführt. Die praktische Prüfung findet vor Ort beim Kunden statt. Der Praxistermin wird nach Auftragseingang individuell vereinbart.', fontSize:8, color:'#9ca3af', italics:true, margin:[0,0,0,4]},
+        {text:[{text:'Konditionen: ', bold:true, fontSize:8.5, color:'#6b7280'},{text:'Zahlbar innerhalb von 14 Tagen nach Rechnungsstellung. Dieses Angebot ist 30 Tage gültig.', fontSize:8.5, color:'#9ca3af'}], margin:[0,0,0,4]},
+        {text:[{text:'Bankverbindung: ', bold:true, fontSize:8.5, color:'#6b7280'},{text:'Daniel Eckmeier · IBAN: DE42 1101 0101 5973 2498 43 · BIC: SOBKDEB2XXX', fontSize:8.5, color:'#9ca3af'}]}
+      ],
+      styles:{th:{bold:true, fontSize:8, color:'#ffffff'}},
+      footer:function(){return {margin:[40,8,40,0], text:'ProDrive Akademie Niederbayern · Daniel Eckmeier · Am Schwimmbad 12, 94436 Simbach · DGUV 308-001 · VDI 2700', fontSize:7, color:'#9ca3af', alignment:'center'};}
+    };
+
+    return new Promise(function(resolve,reject){
+      try{
+        pdfMake.createPdf(docDef).getBase64(function(b64){ resolve(b64); });
+      }catch(e){ reject(e); }
+    });
+  });
+}
+
+// ── Absenden ───────────────────────────────────────────────────
+async function submitAngebot(){
+  var btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> PDF wird erstellt…';
+
+  var p = window._pay || {netto:0,rabattProzent:0,rabattBetrag:0,gesamt:0};
+  var now = new Date();
+  var ang = 'ANG-'+now.getFullYear()+
+    String(now.getMonth()+1).padStart(2,'0')+
+    String(now.getDate()).padStart(2,'0')+'-'+
+    String(now.getHours()).padStart(2,'0')+
+    String(now.getMinutes()).padStart(2,'0');
+
+  var payload = {
+    angebotNummer:  ang,
+    dateiname:      'Angebot-'+ang+'.pdf',
+    vorname:        document.getElementById('inp-vorname').value.trim(),
+    nachname:       document.getElementById('inp-nachname').value.trim(),
+    firma:          kontaktTyp==='privat' ? 'Privatperson' : document.getElementById('inp-firma').value.trim(),
+    email:          document.getElementById('inp-email').value.trim(),
+    telefon:        document.getElementById('inp-tel').value.trim(),
+    strasse:        document.getElementById('inp-strasse').value.trim(),
+    plz:            document.getElementById('inp-plz').value.trim(),
+    ort:            document.getElementById('inp-ort').value.trim(),
+    notiz:          document.getElementById('inp-notiz').value.trim(),
+    teilnehmer:     teilnehmer,
+    gesamtNetto:    p.netto,
+    rabattProzent:  p.rabattProzent,
+    rabattBetrag:   p.rabattBetrag,
+    gesamtGesamt:   p.gesamt,
+    schulungen:     buildSchulungenPayload()
+  };
+
+  try {
+    payload.pdfBase64 = await generatePDF(payload);
+  } catch(e) {
+    console.warn('PDF-Generierung fehlgeschlagen:', e);
+  }
+
+  if(!FLOW_URL){
+    setTimeout(showSuccess, 1400);
+    return;
+  }
+
+  btn.innerHTML = '<span class="spinner"></span> Wird gesendet…';
+
+  fetch(FLOW_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  })
+  .then(function(){ showSuccess(); })
+  .catch(function(){
+    btn.disabled = false;
+    btn.innerHTML = 'Angebot anfordern';
+    alert('Fehler beim Senden. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt eine E-Mail.');
+  });
+}
+
+function buildSchulungenPayload(){
+  var result = [];
+  var order = ['stufe1','schubmast','kommissionierer','schmalgang','lasi'];
+  order.forEach(function(id){
+    if(!selected[id]) return;
+    var preis = PREISE[id][formats[id]];
+    result.push({
+      modul:          id,
+      name:           MODULE_NAMEN[id],
+      format:         formats[id],
+      formatName:     FORMAT_NAMEN[formats[id]],
+      preisProPerson: preis,
+      gesamtZeile:    preis * teilnehmer
+    });
+  });
+  return result;
+}
+
+function showSuccess(){
+  document.getElementById('step5').style.display = 'none';
+  document.getElementById('successCard').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+<script defer src="schriftgroesse.js"></script>
+<script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
