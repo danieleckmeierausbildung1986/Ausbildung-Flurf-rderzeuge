@@ -14,7 +14,7 @@
 body{
   font-family:"Segoe UI",system-ui,sans-serif;
   min-height:100vh;background:var(--bg);
-  display:flex;align-items:center;justify-content:center;padding:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;
 }
 body::before{
   content:'';position:fixed;inset:0;
@@ -190,25 +190,25 @@ body::before{
 </style>
 </head>
 <body>
-<div class="page-row">
-<div class="container">
-  <div class="logo-area">
-    <span class="brand-label">ProDrive Akademie Niederbayern</span>
-    <h1>Trainerzugang</h1>
-    <p>Werkzeuge für Ausbilder und Prüfer</p>
-    <div class="info-icon-wrap" id="loginInfoIcon">
-      <button type="button" class="info-icon-btn" onclick="toggleLoginInfo()" aria-label="Was ist hier?">i</button>
-      <div class="info-tooltip" id="loginInfoTooltip">
-        <p>Der Trainerbereich bündelt alle Werkzeuge, die du als Ausbilder und Prüfer für den laufenden Schulungsbetrieb brauchst.</p>
-        <ul>
-          <li><b>Prüfungen &amp; Nachweise</b>Praxisprüfung, Theorieprüfungen freigeben und die Unterweisungsbibliothek inkl. Staplertest</li>
-          <li><b>Vor Ort &amp; Schulungstag</b>Check-in, Teilnehmer-Selbstanmeldung per QR-Code und deine Stempeluhr</li>
-          <li><b>Verwaltung &amp; Organisation</b>Terminanfragen bestätigen, Wissens-Assistent, Teilnehmerliste und das Business-Cockpit</li>
-        </ul>
-      </div>
+<div class="logo-area">
+  <span class="brand-label">ProDrive Akademie Niederbayern</span>
+  <h1>Trainerzugang</h1>
+  <p>Werkzeuge für Ausbilder und Prüfer</p>
+  <div class="info-icon-wrap" id="loginInfoIcon">
+    <button type="button" class="info-icon-btn" onclick="toggleLoginInfo()" aria-label="Was ist hier?">i</button>
+    <div class="info-tooltip" id="loginInfoTooltip">
+      <p>Der Trainerbereich bündelt alle Werkzeuge, die du als Ausbilder und Prüfer für den laufenden Schulungsbetrieb brauchst.</p>
+      <ul>
+        <li><b>Prüfungen &amp; Nachweise</b>Praxisprüfung, Theorieprüfungen freigeben und die Unterweisungsbibliothek inkl. Staplertest</li>
+        <li><b>Vor Ort &amp; Schulungstag</b>Check-in, Teilnehmer-Selbstanmeldung per QR-Code und deine Stempeluhr</li>
+        <li><b>Verwaltung &amp; Organisation</b>Terminanfragen bestätigen, Wissens-Assistent, Teilnehmerliste und das Business-Cockpit</li>
+      </ul>
     </div>
   </div>
+</div>
 
+<div class="page-row">
+<div class="container">
   <div class="card" id="loginCard">
     <div class="login-body">
       <div class="lf">
