@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theorieprüfung Stufe 1 – ProDrive Akademie Niederbayern</title>
+<style>
+:root{
+  --green-d:#0d2d80;--green:#1a4fa8;--green-l:#2e75cc;
+  --acc1:#1a4fa8;--acc2:#2e75cc;
+  --navy:#16243f;--line:#e3e8f0;--muted:#5a6a7a;--ink:#1a2330;
+  --danger:#dc2626;--danger-bg:#fef2f2;
+  --shadow:0 8px 40px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;
+  min-height:100vh;background:#0a1628;
+  background-image:radial-gradient(ellipse 80% 60% at 20% 10%, rgba(26,79,168,.28) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 90% 90%, rgba(13,45,128,.32) 0%, transparent 60%);
+  display:flex;justify-content:center;padding:24px 16px 60px;
+}
+.wrap{width:100%;max-width:960px}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ti{width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--acc1),var(--acc2));
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.topbar h1{color:#fff;font-size:18px;font-weight:700;line-height:1.2}
+.topbar p{color:rgba(255,255,255,.5);font-size:12px}
+.timer{
+  margin-left:auto;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);
+  border-radius:10px;padding:8px 16px;color:#fff;font-weight:700;font-size:16px;
+  font-variant-numeric:tabular-nums;flex-shrink:0;
+}
+.timer.urgent{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+
+.stage{background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.progress{height:5px;background:var(--line)}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--acc1),var(--acc2));transition:width .25s ease;width:0}
+
+.welcome-box{padding:44px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;
+  background:linear-gradient(135deg,var(--green-d),var(--green-l))}
+.welcome-logo-tile{display:inline-block;background:#fff;border-radius:16px;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.welcome-logo-tile img{display:block;width:100%;max-width:280px;height:auto}
+.welcome-titel{font-size:24px;font-weight:800;color:#fff}
+.welcome-sub{font-size:14.5px;color:rgba(255,255,255,.88);line-height:1.6;max-width:520px}
+.welcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:480px;margin-top:6px}
+.wg{background:rgba(255,255,255,.15);border-radius:12px;padding:12px 8px}
+.wg b{display:block;font-size:20px;color:#fff}
+.wg span{font-size:11.5px;color:rgba(255,255,255,.8)}
+.start-btn{margin-top:10px;background:#fff;color:var(--green-d);font-weight:700;font-size:15px;
+  border:none;border-radius:12px;padding:14px 34px;cursor:pointer;transition:transform .15s}
+.start-btn:hover{transform:translateY(-2px)}
+
+.q-body{padding:38px 44px 32px}
+.q-num{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--green);text-transform:uppercase;margin-bottom:8px}
+.q-text{font-size:19px;font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:24px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{
+  display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:14px;
+  padding:18px 18px;cursor:pointer;transition:all .12s;font-size:15.5px;color:var(--ink);line-height:1.5;
+  -webkit-tap-highlight-color:transparent;user-select:none;min-height:56px;
+}
+.opt:hover{border-color:var(--green-l)}
+.opt:active{transform:scale(.98);background:#fafaf8}
+.opt.sel{border-color:var(--green);background:#eef4fc}
+.opt input{display:none}
+.opt .check{
+  flex-shrink:0;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;transition:all .12s;background:#fff;
+}
+.opt.sel .check{background:var(--green);border-color:var(--green)}
+.opt.sel .check::after{content:'✓';color:#fff;font-size:16px;font-weight:800;line-height:1}
+.q-image{display:block;max-width:100%;border:1.5px solid var(--line);border-radius:12px;margin-bottom:18px}
+.num-field{margin-bottom:4px}
+.num-field label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.num-field input{
+  width:100%;max-width:220px;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;
+  font-size:16px;color:var(--ink)
+}
+.num-field input:focus{outline:none;border-color:var(--green)}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;padding:18px 30px;border-top:1px solid var(--line)}
+.nav-btn{border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+.nav-btn.back{background:#fff;border:1.5px solid var(--line);color:var(--muted)}
+.nav-btn.back:hover{border-color:var(--navy);color:var(--navy)}
+.nav-btn.back:disabled{opacity:.4;cursor:default}
+.nav-btn.next{background:var(--green);color:#fff}
+.nav-btn.next:hover{background:var(--green-d)}
+.nav-btn.next:disabled{opacity:.5;cursor:default}
+.step-count{font-size:13px;color:var(--muted);font-weight:600}
+
+.final-box{padding:30px}
+.final-title{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px}
+.consent{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;display:flex;gap:12px}
+.consent input{margin-top:3px;accent-color:var(--green);width:18px;height:18px;flex-shrink:0}
+.consent p{font-size:13px;color:var(--ink);line-height:1.55}
+.consent b{color:var(--navy)}
+.submit-btn{
+  display:block;width:100%;padding:15px;border:none;border-radius:12px;background:var(--green);
+  color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:6px
+}
+.submit-btn:hover{background:var(--green-d)}
+.submit-btn:disabled{opacity:.5;cursor:default}
+.err-box{background:var(--danger-bg);border:1px solid #fecaca;color:var(--danger);border-radius:10px;
+  padding:12px 16px;font-size:13.5px;margin-top:14px;display:none}
+
+.result-box{padding:50px 30px;text-align:center}
+.result-icon{font-size:56px;margin-bottom:14px}
+.result-title{font-size:24px;font-weight:800;margin-bottom:8px}
+.result-title.pass{color:#15803d}
+.result-title.fail{color:var(--danger)}
+.result-score{font-size:16px;color:var(--muted);margin-bottom:24px}
+.result-hint{font-size:13.5px;color:var(--muted);max-width:420px;margin:0 auto;line-height:1.6}
+
+@media(max-width:640px){
+  .welcome-grid{grid-template-columns:1fr 1fr}
+  .q-body{padding:22px 18px}
+  .nav-row{padding:14px 18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="ti"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:#fff"><path fill-rule="evenodd" d="M6.5 4C5.67 4 5 4.67 5 5.5V10H4.5C3.67 10 3 10.67 3 11.5V16h.6a3.6 3.6 0 0 1 7 0h.9a3.6 3.6 0 0 1 3.5-2.9V11.3c0-.72-.58-1.3-1.3-1.3h-.9L11.4 5a1.5 1.5 0 0 0-1.4-1H6.5zm.7 1.8h2.3l1.5 4.2H7.2V5.8z"/><circle cx="7.1" cy="17.6" r="2.4"/><circle cx="14.6" cy="17.6" r="2.4"/><path d="M16.6 2.5c-.44 0-.8.36-.8.8v10.5c0 .44.36.8.8.8h.2c.44 0 .8-.36.8-.8V3.3c0-.44-.36-.8-.8-.8h-.2z"/><path d="M15.8 14.2h6.7c.44 0 .8.36.8.8v.2c0 .44-.36.8-.8.8h-6.7v-1.8z"/></svg></div>
+    <div>
+      <h1>ProDrive Akademie Niederbayern</h1>
+      <p>Theorieprüfung Stufe 1 &middot; DGUV Grundsatz 308-001</p>
+    </div>
+    <div class="timer" id="timerBox" style="display:none">45:00</div>
+  </div>
+
+  <div class="stage">
+    <div class="progress" id="progressWrap" style="display:none"><div class="progress-bar" id="pbar"></div></div>
+
+    <!-- LOGIN -->
+    <div id="loginScreen">
+      <div class="q-body">
+        <div class="q-num">Anmeldung</div>
+        <div class="q-text">Bitte geben Sie Ihre Registrierungsnummer sowie Vor- und Nachnamen ein.</div>
+        <div class="num-field">
+          <label>Registrierungsnummer</label>
+          <input type="text" id="regnr" placeholder="2026-001" autocomplete="off">
+        </div>
+        <div class="num-field">
+          <label>Vorname</label>
+          <input type="text" id="vorname" placeholder="Max" autocomplete="off">
+        </div>
+        <div class="num-field">
+          <label>Nachname</label>
+          <input type="text" id="nachname" placeholder="Mustermann" autocomplete="off">
+        </div>
+        <div class="err-box" id="loginErrBox"></div>
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn back" onclick="zurueckZurStartseite()">&larr; Zur&uuml;ck zur Startseite</button>
+        <button class="nav-btn next" id="loginNextBtn" onclick="startWelcome()">Weiter &rarr;</button>
+      </div>
+    </div>
+
+    <!-- WELCOME -->
+    <div id="welcomeScreen" style="display:none">
+      <div class="welcome-box">
+        <span class="welcome-logo-tile"><img src="logos/logo_pruefung_stufe1.png" alt="Theorieprüfung Stufe 1"></span>
+        <div class="welcome-titel">Theorieprüfung Stufe 1</div>
+        <div class="welcome-sub">Diese Prüfung deckt alle theoretischen Grundlagen nach <b>DGUV Grundsatz 308-001</b> für das sichere Führen von Gabelstaplern ab. Beantworten Sie alle Fragen sorgfältig — die Prüfung kann nur einmal durchgeführt werden.</div>
+        <div class="welcome-grid">
+          <div class="wg"><b>40</b><span>Fragen</span></div>
+          <div class="wg"><b>45 Min.</b><span>Zeitlimit</span></div>
+          <div class="wg"><b>32/40</b><span>zum Bestehen</span></div>
+        </div>
+        <button class="start-btn" onclick="startPruefung()">Prüfung starten &rsaquo;</button>
+      </div>
+    </div>
+
+    <!-- FRAGE -->
+    <div id="questionScreen" style="display:none">
+      <div class="q-body">
+        <div class="q-num" id="qLabel"></div>
+        <div class="q-text" id="qText"></div>
+        <div id="qOpts"></div>
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn back" id="backBtn" onclick="goBack()">&larr; Zurück</button>
+        <span class="step-count" id="stepCount"></span>
+        <button class="nav-btn next" id="nextBtn" onclick="goNext()">Weiter &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ABSCHLUSS -->
+    <div id="finalScreen" style="display:none">
+      <div class="final-box">
+        <div class="final-title">Vor dem Absenden</div>
+        <label class="consent">
+          <input type="checkbox" id="ck-eigen">
+          <p><b>Eigenständigkeitserklärung:</b> Hiermit bestätige ich, dass ich die vorstehende Theorieprüfung zur Ausbildung für Flurförderzeuge selbstständig und ohne Verwendung nicht zugelassener Hilfsmittel abgelegt habe.</p>
+        </label>
+        <label class="consent">
+          <input type="checkbox" id="ck-dsgvo">
+          <p><b>Datenschutzhinweis:</b> Ich habe zur Kenntnis genommen, dass meine personenbezogenen Daten (Name, Geburtsdatum, Prüfungsergebnisse) zum Zweck des Qualifikationsnachweises digital verarbeitet werden. Gemäß den Vorgaben der DGUV Vorschrift 68 und DGUV Grundsatz 308-001 ist der Ausbilder verpflichtet, die Prüfungsunterlagen als Nachweis der Befähigung für einen Zeitraum von 10 Jahren revisionssicher zu archivieren. Eine Weitergabe an Dritte erfolgt ausschließlich im Rahmen gesetzlicher Nachweispflichten gegenüber Berufsgenossenschaften oder Behörden.</p>
+        </label>
+        <button class="submit-btn" id="submitBtn" onclick="submitPruefung(false)" disabled>Prüfung abschicken</button>
+        <div class="err-box" id="errBox"></div>
+      </div>
+    </div>
+
+    <!-- ERGEBNIS -->
+    <div id="resultScreen" style="display:none">
+      <div class="result-box">
+        <div class="result-icon" id="resIcon"></div>
+        <div class="result-title" id="resTitle"></div>
+        <div class="result-score" id="resScore"></div>
+        <div class="result-hint" id="resHint"></div>
+        <button class="start-btn" id="resBackBtn" style="margin-top:24px" onclick="zurueckZurStartseite()">← Zurück zur Startseite</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var BASE = 'https://danieleckmeierausbildung1986.github.io/Ausbildung-Flurf-rderzeuge/';
+var PRUEFUNG_STUFE1_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/25/workflows/6ad00a902bbc4a4dadf7eb89f7e91273/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=w7L6_PdZD1atjRXm0-I81ULrB9b5YNyOrtGzgQ4dHaU';
+var ZUGANGSPRUEFUNG_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/7058b6c8090842748465472db6085773/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nxepIsGToa5my_-oIW5ZR5c3CQLtufN5DwNvM-qG1G4';
+
+var FRAGEN_DE = [
+{num:2, text:"Wer darf ein Flurförderzeug mit Fahrersitz oder Fahrerstand führen?", opts:["Jeder, der einen Führerschein für Kraftfahrzeuge besitzt","Jeder Betriebsangehörige","Nur geeignete, ausgebildete Mitarbeiter/innen, die ihre Befähigung nachgewiesen haben, mindestens 18 Jahre alt sind und vom Unternehmen schriftlich beauftragt wurden."]},
+{num:3, text:"Wer ist für die unfallsichere Beladung des Flurförderzeugs bzw. Anhängers verantwortlich?", opts:["Derjenige, der die Last zusammengestellt hat.","Der Meister.","Der Fahrer."]},
+{num:4, text:"Wie darf der Stapler gewichtsmäßig belastet werden?", opts:["Nach freiem Ermessen des Fahrers.","Nach Anforderung des Vorgesetzten.","Nach Angaben des Herstellers z.B. Typenschild und Traglastdiagramm."]},
+{num:5, text:"Von welcher Stelle wird der Lastschwerpunkt gemessen?", opts:["von der Vorderachse.","von der Mastmittelachse.","von der Lastanlagefläche am Gabelrücken."]},
+{num:6, text:"Wie fährt man mit einem beladenen Stapler ein Gefälle (z.B. Rampe) herunter?", opts:["Rückwärts mit gehobener Last.","Rückwärts mit gesenkter Last (Last bergseitig).","Vorwärts mit gesenkter Last."]},
+{num:7, text:"Wann ist ein Fahrerschutzdach für Flurförderzeuge mit Fahrersitz oder Fahrerstand erforderlich?", opts:["Auf dem Freilagerplatz","Wenn Last, die auf den Fahrer herabfallen könnte, höher als 1,80 m über Flur aufgenommen oder abgesetzt werden.","Grundsätzlich nicht erforderlich."]},
+{num:8, text:"Wann ist ein Lastschutzgitter notwendig?", opts:["Immer dann, wenn auch ein Fahrerschutzdach erforderlich ist.","Beim Transport von Kleinteilen, die auf den Fahrer herabfallen können.","Grundsätzlich nicht erforderlich."]},
+{num:9, text:"Wann darf die höchstzulässige Belastung des Flurförderzeugs überschritten werden?", opts:["Bei dringenden und eiligen Lade- bzw. Transportarbeiten.","Überhaupt nicht.","Nur kurzzeitig."]},
+{num:10, text:"Welche Verkehrswege dürfen mit Flurförderzeugen befahren werden?", opts:["Alle Verkehrswege, auf denen sich kein Hindernis befindet.","Nur solche, die vom Unternehmer oder dessen Beauftragten in der Betriebsanweisung festgelegt wurden.","Nur solche, die wenigstens 1,50 m breit sind."]},
+{num:11, text:"Was ist bei Abdeckungen und Gruben sowie bei Befahren von Rampen, Decken usw. zu beachten?", opts:["Die Tiefe der Grube oder Höhe der Rampen.","Die Tragfähigkeit","Die Größe der Abdeckung"]},
+{num:12, text:"Unterliegen Gabelstapler und deren Anbaugeräte wiederkehrenden Prüfungen?", opts:["Nein, da der Fahrer den Gabelstapler und das Anbaugerät täglich vor Einsatzbeginn auf erkennbare Mängel hin zu überprüfen hat.","Ja, in Abständen von mindestens einem Jahr durch einen Sachkundigen.","Nur bei störungsbedingten Ausfällen."]},
+{num:13, text:"Warum muss der Schlüssel aus dem Schalt- oder Anlassschloss bei Verlassen des Gabelstaplers abgezogen werden?", opts:["Damit der Schlüssel nicht entwendet werden kann.","Um die Benutzung durch Unbefugte auszuschließen.","Damit durch einen Kurzschluss kein Schaden am Gabelstapler entstehen kann."]},
+{num:14, text:"Wann dürfen zusätzliche Personen nach Betriebsanweisung auf dem Gabelstapler mitfahren?", opts:["Wenn der Gabelstapler eine Tragfähigkeit von mehr als 2,5 t hat.","Wenn ein besonderer Sitz- oder Standplatz sowie Haltegriff vorhanden ist.","Wenn genügend Platz vorhanden ist."]},
+{num:15, text:"Ein Elektriker will eine schadhafte Leuchtstoffröhre in 2,50 m Höhe auswechseln. Weil er keine Leiter zur Hand hatte, bat er den Staplerfahrer, er soll ihn doch in einer leeren Kiste nach oben bringen, damit er rasch die Röhre auswechseln könne. Was muss der Staplerfahrer tun?", opts:["Ablehnen oder eine vorschriftsgemäße Arbeitsbühne benutzen.","Den Meister fragen.","Den Elektriker auf dessen eigene Verantwortung hochfahren."]},
+{num:16, text:"Dürfen Schienenfahrzeuge von Flurförderzeugen bewegt werden?", opts:["Ja, wenn die hierzu erforderlichen Einrichtungen, z.B. Sliphaken, vorhanden sind.","Nur wenn der Betriebsleiter die Anordnung gibt.","Ja, wenn eine zweite Person mit Bremsklötzen zur Verfügung steht."]},
+{num:17, text:"Welche Aufgabe hat der Fahrer täglich vor Einsatzbeginn?", opts:["Den Gabelstapler auf erkennbare Mängel hin zu prüfen.","Den Stapler zu putzen.","Sich um den ersten Auftrag zu kümmern."]},
+{num:18, text:"Der Staplerfahrer begibt sich in die Mittagspause. Was hat der Fahrer beim Verlassen des Gabelstaplers zu beachten?", opts:["Feststellbremse betätigen, Lastaufnahmemittel in die tiefste Stellung, Gabelzinkenspitzen nach unten neigen, Antriebsmotor abstellen, und Gabelstapler gegen unbefugte Benutzung sichern.","Den Antriebsmotor abstellen und Schlüssel abziehen.","Die Feststellbremse anziehen."]},
+{num:19, text:"Was gibt ein Tragkraftdiagramm an?", opts:["Nur die Tragfähigkeit eines Gabelstaplers.","Die Höchstgeschwindigkeit eines Gabelstaplers.","Die Last, die bei einem gegebenen Lastschwerpunkt noch mit dem Gabelstapler gehoben werden darf."]},
+{num:20, text:"Was ist beim Abstellen von Gabelstaplern mit Flüssiggasantrieb in Räumen zu beachten?", opts:["Keine Vorschriften zu beachten.","Das Abstellen in Lagerräumen ist unzulässig.","Die Räume müssen über Erdgleiche liegen und ausreichend durchlüftet sein; in der Nähe des Abstellplatzes dürfen keine Öffnungen zu tiefergelegten Räumen sein."]},
+{num:21, text:"Woher weiß ein Staplerfahrer, welche Belastung er seinem Gabelstapler zumuten kann?", opts:["Wenn sich die Hinterräder vom Boden abheben, ist die Belastungsgrenze erreicht.","Er schätzt die Höchstbelastung nach seinen Erfahrungen.","Nach den Angaben auf dem Fabrikschild und Tragkraftdiagramm."]},
+{num:22, text:"Warum muss die Last beim Fahren mit dem Gabelstapler in möglichst tiefer Stellung transportiert werden?", opts:["Aus Gründen der Beweglichkeit.","Aus Gründen der Ersparnis der Antriebsenergie des Gabelstaplers.","Aus Gründen der Standsicherheit des Gabelstaplers."]},
+{num:23, text:"Wie muss ein LKW gegen Wegrollen gesichert sein, bevor er mittels Gabelstapler an einer Laderampe beladen werden kann?", opts:["Einlegen des kleinsten Ganges.","Betätigen der Feststellbremse und Einlegen des kleinsten Ganges.","Betätigen der Feststellbremse und Verwendung der Unterlegkeile."]},
+{num:24, text:"Warum ist für einen Gabelstapler ein besonderer Schaltschlüssel erforderlich?", opts:["Damit der Gabelstapler nicht verwechselt werden kann.","Damit der Gabelstapler beim Verlassen gegen unbefugte Benutzung gesichert werden kann."]},
+{num:25, text:"Dürfen Gabelstapler mittels Aufzug zwischen Stockwerken befördert werden?", opts:["Ja, aber nur Elektrostapler.","Ja, wenn eine ausreichende Tragfähigkeit des Aufzuges gegeben ist.","Nein."]},
+{num:26, text:"Wann darf der Hubmast des Gabelstaplers nach vorne geneigt werden?", opts:["Während der Fahrt.","Nur zum Aufnehmen und Absetzen der Last.","Beim Anheben der Last."]},
+{num:27, text:"Darf der Fahrer den Gabelstapler bei angehobener Arbeitsbühne verlassen?", opts:["Ja, wenn er den Schaltschlüssel abgezogen hat.","Nein.","Ja, wenn die Feststellbremse angezogen ist."]},
+{num:28, text:"Worauf ist beim Stapeln in großen Höhen besonders zu achten?", opts:["Darauf, dass das Hubgerüst nach hinten geneigt ist, damit nichts herabfallen kann.","Auf die Einschränkung der Tragkraft.","Es ist keine besondere Vorsicht nötig."]},
+{num:29, text:"Darf der Fahrer seinen Gabelstapler auf einer Gefällstrecke (Steigung) wenden?", opts:["Ja, er muss aber die Gabeln anheben.","Nein.","Er muss sich überzeugen, dass er keinen Mitarbeiter behindert."]},
+{num:30, text:"Dürfen mit einem Gabelstapler öffentliche Verkehrswege benutzt werden?", opts:["Ja, wenn der Fahrer die Wege gut kennt.","Ja, mit Ausnahmegenehmigung und besonderen Auflagen.","Überhaupt nicht."]},
+{num:31, text:"Wann muss vom Staplerfahrer die am Gabelstapler vorhandene Rückhalteeinrichtung benutzt werden?", opts:["Nur bei Fahrten auf dem Betriebshof.","Nur bei längeren Fahrstrecken.","Bei jeder Fahrt."]},
+{num:32, text:"Wer darf nach dem BG-Grundsatz (BGG 925 alt / DGUV Grundsatz 308-001) neu Staplerfahrer ausbilden?", opts:["Jede Fachkraft für Arbeitssicherheit.","Nur die Berufsgenossenschaft.","Personen, die mindestens 24 Jahre alt sind, über die erforderliche berufliche und fachliche Qualifikation verfügen und gleichzeitig die erfolgreiche Teilnahme an einem Lehrgang für Ausbilder von Gabelstaplerfahrern nachweisen können."]},
+{num:33, text:"Wann besteht beim Gabelstapler erhöhte Kippgefahr?", opts:["Flurförderzeuge sind so konstruiert, dass eine Kippgefahr ausgeschlossen ist.","Beim Fahren mit lose gestapelten Gütern.","Eine erhöhte Kippgefahr besteht beim Fahren mit hochgehobener Last, beim Kurvenfahren und beim Bremsen."]},
+{num:34, text:"Welche Folgen kann grob fahrlässiges Verhalten beim Umgang mit Gabelstaplern auf dem Betriebsgelände für den Fahrer haben?", opts:["3 Punkte in Flensburg.","Strafzettel der Polizei.","Bußgelder der Berufsgenossenschaft sowie zivil- oder strafrechtliche Konsequenzen."]},
+{num:35, text:"Warum muss der Fahrer beim Führen eines Gabelstaplers fest sitzendes Schuhwerk tragen?", opts:["Um bei anfallenden Transportarbeiten beweglicher zu sein.","Um ein Abrutschen von Bedienungspedalen zu vermeiden.","Um nicht in vorhandenen Öllachen auszurutschen."]},
+{num:36, text:"Durch wen dürfen die nach der UVV vorgeschriebenen wiederkehrenden Prüfungen von Flurförderzeugen vorgenommen werden?", opts:["Durch den Staplerfahrer mit ausreichender Fahrpraxis.","Durch jede Kfz-Werkstatt.","Durch einen Sachkundigen mit ausreichenden Kenntnissen und Erfahrungen, der den arbeitssicheren Zustand eines Flurförderzeuges beurteilen kann."]},
+{num:37, text:"Wie verhält sich der Fahrer, wenn er einen Defekt an seinem Gabelstapler feststellt, durch den die Sicherheit beeinträchtigt ist?", opts:["Er versucht den Schaden selbst zu beseitigen.","Er fährt bis Arbeitsende und meldet dann den Defekt seinem Vorgesetzten.","Er setzt sein Gerät still, zieht den Zündschlüssel ab und meldet den Defekt seinem Vorgesetzten."]},
+{num:38, text:"Welche Lasten dürfen mit einem Gabelstapler befördert werden?", opts:["Jede Last, mit einem Gewicht bis zur höchstzulässigen Belastung des Gabelstaplers.","Nur solche Lasten, die sich nicht verschieben oder herabfallen können, bei denen die Tragfähigkeit des Staplers nicht überschritten wird und bei denen eine ausreichende Sicht des Fahrers auf die Fahrbahn gewährleistet wird.","Nur Lasten, die zum Transport gekennzeichnet sind."]},
+{num:39, text:"Wie schwer darf eine Palette höchstens sein, deren Schwerpunkt 600 mm vom senkrechten Teil der Gabel entfernt ist? (Angabe in kg, laut Traglastdiagramm)", type:"number", image:"Traglastdiagram.png"},
+{num:40, text:"Eine Last von 1400 kg ist auf einen LKW zu verladen. Der Schwerpunkt liegt bei 1000 mm. Darf die Last mit dem Gabelstapler transportiert werden?", image:"Traglastdiagram.png", opts:["Ja","Nein"]},
+{num:41, text:"Eine gleichmäßig beladene würfelförmige Kiste ist 1,50 m hoch, 1,50 m breit und 1,50 m tief. Sie wiegt 1600 kg. Darf diese Kiste mit dem Gabelstapler transportiert werden?", image:"Traglastdiagram.png", opts:["Ja","Nein"]}
+];
+
+var FRAGEN_PL = [
+{num:2, text:"Kto może prowadzić wózek widłowy z siedzeniem lub stanowiskiem kierowcy?", opts:["Każdy, kto posiada prawo jazdy na pojazdy silnikowe","Każdy pracownik zakładu","Tylko odpowiedni, przeszkoleni pracownicy, którzy wykazali swoje kwalifikacje, mają co najmniej 18 lat i zostali pisemnie upoważnieni przez przedsiębiorstwo."]},
+{num:3, text:"Kto odpowiada za bezpieczne załadowanie wózka widłowego lub przyczepy?", opts:["Osoba, która przygotowała ładunek.","Mistrz (brygadzista).","Kierowca."]},
+{num:4, text:"Jak wolno obciążać wózek widłowy pod względem masy?", opts:["Według swobodnego uznania kierowcy.","Według wymagań przełożonego.","Według danych producenta, np. tabliczki znamionowej i wykresu udźwigu."]},
+{num:5, text:"Od którego miejsca mierzy się środek ciężkości ładunku?", opts:["od osi przedniej.","od osi środkowej masztu.","od powierzchni oparcia ładunku na grzbiecie wideł."]},
+{num:6, text:"Jak zjeżdża się załadowanym wózkiem widłowym po pochyłości (np. rampie) w dół?", opts:["Tyłem z podniesionym ładunkiem.","Tyłem z opuszczonym ładunkiem (ładunek od strony wzniesienia).","Przodem z opuszczonym ładunkiem."]},
+{num:7, text:"Kiedy wymagany jest dach ochronny kierowcy dla wózków widłowych z siedzeniem lub stanowiskiem kierowcy?", opts:["Na wolnym placu składowym","Gdy ładunek, który mógłby spaść na kierowcę, jest podnoszony lub odkładany na wysokości większej niż 1,80 m nad podłożem.","Zasadniczo nie jest wymagany."]},
+{num:8, text:"Kiedy konieczna jest krata ochronna ładunku?", opts:["Zawsze wtedy, gdy wymagany jest również dach ochronny kierowcy.","Przy transporcie drobnych elementów, które mogą spaść na kierowcę.","Zasadniczo nie jest konieczna."]},
+{num:9, text:"Kiedy wolno przekroczyć maksymalne dopuszczalne obciążenie wózka widłowego?", opts:["Przy pilnych i nagłych pracach załadunkowych lub transportowych.","W ogóle nie wolno.","Tylko na krótko."]},
+{num:10, text:"Którymi drogami transportowymi wolno poruszać się wózkami widłowymi?", opts:["Wszystkimi drogami transportowymi, na których nie ma przeszkód.","Tylko tymi, które zostały wyznaczone przez przedsiębiorcę lub jego pełnomocnika w instrukcji eksploatacji.","Tylko tymi, które mają co najmniej 1,50 m szerokości."]},
+{num:11, text:"Na co należy zwrócić uwagę przy pokrywach i wykopach oraz przy wjeździe na rampy, stropy itd.?", opts:["Głębokość wykopu lub wysokość rampy.","Nośność","Wielkość pokrywy"]},
+{num:12, text:"Czy wózki widłowe i ich osprzęt podlegają okresowym kontrolom?", opts:["Nie, ponieważ kierowca musi codziennie przed rozpoczęciem pracy sprawdzać wózek widłowy i osprzęt pod kątem widocznych usterek.","Tak, w odstępach co najmniej rocznych przez osobę kompetentną (rzeczoznawcę).","Tylko w przypadku awarii."]},
+{num:13, text:"Dlaczego kluczyk musi zostać wyjęty ze stacyjki po opuszczeniu wózka widłowego?", opts:["Aby kluczyk nie mógł zostać skradziony.","Aby wykluczyć użycie przez osoby nieuprawnione.","Aby przez zwarcie nie doszło do uszkodzenia wózka widłowego."]},
+{num:14, text:"Kiedy zgodnie z instrukcją eksploatacji dodatkowe osoby mogą jechać na wózku widłowym?", opts:["Gdy wózek widłowy ma udźwig większy niż 2,5 t.","Gdy dostępne jest specjalne miejsce siedzące lub stojące oraz uchwyt.","Gdy jest wystarczająco dużo miejsca."]},
+{num:15, text:"Elektryk chce wymienić uszkodzoną świetlówkę na wysokości 2,50 m. Ponieważ nie miał pod ręką drabiny, poprosił kierowcę wózka widłowego, aby podniósł go w pustej skrzyni, żeby mógł szybko wymienić świetlówkę. Co musi zrobić kierowca wózka widłowego?", opts:["Odmówić lub użyć zgodnego z przepisami podestu roboczego.","Zapytać mistrza.","Podnieść elektryka na jego własną odpowiedzialność."]},
+{num:16, text:"Czy wózki widłowe mogą poruszać pojazdami szynowymi?", opts:["Tak, jeśli dostępne są do tego wymagane urządzenia, np. haki ślizgowe.","Tylko gdy kierownik zakładu wyda takie polecenie.","Tak, jeśli dostępna jest druga osoba z klinami hamującymi."]},
+{num:17, text:"Jakie zadanie ma kierowca codziennie przed rozpoczęciem pracy?", opts:["Sprawdzić wózek widłowy pod kątem widocznych usterek.","Umyć wózek widłowy.","Zająć się pierwszym zleceniem."]},
+{num:18, text:"Kierowca wózka widłowego idzie na przerwę obiadową. Na co musi zwrócić uwagę opuszczając wózek widłowy?", opts:["Zaciągnąć hamulec postojowy, ustawić osprzęt do podnoszenia w najniższej pozycji, pochylić końce wideł w dół, wyłączyć silnik napędowy i zabezpieczyć wózek widłowy przed użyciem przez osoby nieuprawnione.","Wyłączyć silnik napędowy i wyjąć kluczyk.","Zaciągnąć hamulec postojowy."]},
+{num:19, text:"Co przedstawia wykres udźwigu?", opts:["Tylko udźwig wózka widłowego.","Maksymalną prędkość wózka widłowego.","Ładunek, który przy danym środku ciężkości ładunku wolno jeszcze podnieść wózkiem widłowym."]},
+{num:20, text:"Na co należy zwrócić uwagę przy parkowaniu wózków widłowych z napędem gazowym (LPG) w pomieszczeniach?", opts:["Nie trzeba przestrzegać żadnych przepisów.","Parkowanie w pomieszczeniach magazynowych jest niedozwolone.","Pomieszczenia muszą znajdować się na poziomie gruntu i być wystarczająco wentylowane; w pobliżu miejsca postoju nie mogą znajdować się otwory prowadzące do niżej położonych pomieszczeń."]},
+{num:21, text:"Skąd kierowca wózka widłowego wie, jakim obciążeniem może obciążyć swój wózek?", opts:["Gdy tylne koła unoszą się nad podłożem, granica obciążenia została osiągnięta.","Szacuje maksymalne obciążenie na podstawie własnego doświadczenia.","Na podstawie danych na tabliczce znamionowej i wykresie udźwigu."]},
+{num:22, text:"Dlaczego podczas jazdy wózkiem widłowym ładunek musi być transportowany w możliwie najniższej pozycji?", opts:["Ze względu na zwrotność.","Ze względu na oszczędność energii napędowej wózka widłowego.","Ze względu na stateczność wózka widłowego."]},
+{num:23, text:"Jak musi być zabezpieczona ciężarówka przed stoczeniem się, zanim będzie mogła zostać załadowana wózkiem widłowym przy rampie załadunkowej?", opts:["Włączenie najniższego biegu.","Zaciągnięcie hamulca postojowego i włączenie najniższego biegu.","Zaciągnięcie hamulca postojowego i użycie klinów pod koła."]},
+{num:24, text:"Dlaczego dla wózka widłowego wymagany jest specjalny kluczyk?", opts:["Aby wózek widłowy nie mógł zostać pomylony.","Aby wózek widłowy mógł zostać zabezpieczony przed użyciem przez osoby nieuprawnione po jego opuszczeniu."]},
+{num:25, text:"Czy wózki widłowe mogą być transportowane windą między piętrami?", opts:["Tak, ale tylko wózki elektryczne.","Tak, jeśli winda ma wystarczający udźwig.","Nie."]},
+{num:26, text:"Kiedy wolno pochylić maszt podnoszący wózka widłowego do przodu?", opts:["Podczas jazdy.","Tylko przy podnoszeniu i odkładaniu ładunku.","Podczas podnoszenia ładunku."]},
+{num:27, text:"Czy kierowca może opuścić wózek widłowy przy podniesionym podeście roboczym?", opts:["Tak, jeśli wyjął kluczyk.","Nie.","Tak, jeśli hamulec postojowy jest zaciągnięty."]},
+{num:28, text:"Na co należy szczególnie zwrócić uwagę przy składowaniu na dużych wysokościach?", opts:["Na to, aby maszt podnoszący był pochylony do tyłu, aby nic nie mogło spaść.","Na ograniczenie udźwigu.","Nie jest wymagana szczególna ostrożność."]},
+{num:29, text:"Czy kierowca może zawracać wózkiem widłowym na pochyłości (wzniesieniu)?", opts:["Tak, ale musi podnieść widły.","Nie.","Musi się upewnić, że nie przeszkadza żadnemu pracownikowi."]},
+{num:30, text:"Czy wózkiem widłowym wolno poruszać się po drogach publicznych?", opts:["Tak, jeśli kierowca dobrze zna drogi.","Tak, z zezwoleniem wyjątkowym i przy spełnieniu specjalnych warunków.","W ogóle nie."]},
+{num:31, text:"Kiedy kierowca wózka widłowego musi używać zamontowanego urządzenia przytrzymującego?", opts:["Tylko podczas jazdy po terenie zakładu.","Tylko przy dłuższych trasach.","Przy każdej jeździe."]},
+{num:32, text:"Kto zgodnie z zasadą BG (dawniej BGG 925 / DGUV Grundsatz 308-001) może szkolić nowych kierowców wózków widłowych?", opts:["Każdy specjalista ds. bezpieczeństwa pracy.","Tylko Berufsgenossenschaft (instytucja ubezpieczenia wypadkowego).","Osoby, które mają co najmniej 24 lata, posiadają wymagane kwalifikacje zawodowe i merytoryczne oraz mogą wykazać ukończenie kursu dla instruktorów kierowców wózków widłowych."]},
+{num:33, text:"Kiedy istnieje zwiększone niebezpieczeństwo przewrócenia wózka widłowego?", opts:["Wózki widłowe są tak skonstruowane, że niebezpieczeństwo przewrócenia jest wykluczone.","Podczas jazdy z luźno ułożonym towarem.","Zwiększone niebezpieczeństwo przewrócenia istnieje podczas jazdy z podniesionym ładunkiem, podczas jazdy na zakrętach i podczas hamowania."]},
+{num:34, text:"Jakie konsekwencje może mieć dla kierowcy rażąco niedbałe zachowanie przy obsłudze wózków widłowych na terenie zakładu?", opts:["3 punkty w rejestrze kierowców (Flensburg).","Mandat od policji.","Kary pieniężne od Berufsgenossenschaft oraz konsekwencje cywilnoprawne lub karne."]},
+{num:35, text:"Dlaczego kierowca prowadząc wózek widłowy musi nosić dobrze dopasowane obuwie?", opts:["Aby być bardziej ruchliwym podczas prac transportowych.","Aby uniknąć zsunięcia się z pedałów obsługowych.","Aby nie poślizgnąć się na plamach oleju."]},
+{num:36, text:"Kto może przeprowadzać wymagane przez przepisy BHP (UVV) okresowe kontrole wózków widłowych?", opts:["Kierowca wózka widłowego z wystarczającą praktyką jazdy.","Dowolny warsztat samochodowy.","Osoba kompetentna (rzeczoznawca) z wystarczającą wiedzą i doświadczeniem, która potrafi ocenić stan wózka widłowego pod względem bezpieczeństwa pracy."]},
+{num:37, text:"Jak zachowuje się kierowca, gdy stwierdzi usterkę wózka widłowego, która zagraża bezpieczeństwu?", opts:["Próbuje sam usunąć usterkę.","Jeździ do końca pracy, a następnie zgłasza usterkę przełożonemu.","Wyłącza urządzenie, wyjmuje kluczyk zapłonu i zgłasza usterkę przełożonemu."]},
+{num:38, text:"Jakie ładunki wolno przewozić wózkiem widłowym?", opts:["Każdy ładunek o masie do maksymalnego dopuszczalnego obciążenia wózka widłowego.","Tylko takie ładunki, które nie mogą się przesunąć ani spaść, przy których nie zostaje przekroczony udźwig wózka i przy których zapewniona jest wystarczająca widoczność drogi dla kierowcy.","Tylko ładunki oznaczone do transportu."]},
+{num:39, text:"Ile najwyżej może ważyć paleta, której środek ciężkości znajduje się w odległości 600 mm od pionowej części wideł? (podać w kg, według wykresu udźwigu)", type:"number", image:"Traglastdiagram.png"},
+{num:40, text:"Ładunek o masie 1400 kg ma zostać załadowany na ciężarówkę. Środek ciężkości znajduje się na 1000 mm. Czy wolno przewieźć ten ładunek wózkiem widłowym?", image:"Traglastdiagram.png", opts:["Tak","Nie"]},
+{num:41, text:"Równomiernie załadowana skrzynia w kształcie sześcianu ma 1,50 m wysokości, 1,50 m szerokości i 1,50 m głębokości. Waży 1600 kg. Czy tę skrzynię wolno przewieźć wózkiem widłowym?", image:"Traglastdiagram.png", opts:["Tak","Nie"]}
+];
+
+var TXT = {
+  de: {
+    pageTitle: "Theorieprüfung Stufe 1 – ProDrive Akademie Niederbayern",
+    topbarSub: "Theorieprüfung Stufe 1 · DGUV Grundsatz 308-001",
+    anmeldung: "Anmeldung",
+    regnrFrage: "Bitte geben Sie Ihre Registrierungsnummer ein.",
+    weiter: "Weiter →",
+    pruefeLaeuft: "Prüfe…",
+    fehlLeer: "Bitte Registrierungsnummer eingeben.",
+    fehlLeerName: "Bitte Vor- und Nachnamen eingeben.",
+    fehlNichtGefunden: "Registrierungsnummer nicht gefunden.",
+    fehlKeineFreigabe: "Für diese Prüfung liegt noch keine Freigabe durch Ihren Ausbilder vor. Bitte sprechen Sie sich mit ihm ab, bevor Sie die Prüfung starten.",
+    fehlBereitsBestanden: "Diese Prüfung ist für Sie geschlossen und kann nicht erneut abgelegt werden. Bei Fragen wenden Sie sich bitte an Ihren Ausbilder.",
+    fehlVerbindung: "Verbindung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    welcomeTitel: "Theorieprüfung Stufe 1",
+    welcomeSub: "Diese Prüfung deckt alle theoretischen Grundlagen nach <b>DGUV Grundsatz 308-001</b> für das sichere Führen von Gabelstaplern ab. Beantworten Sie alle Fragen sorgfältig — die Prüfung kann nur einmal durchgeführt werden.",
+    statFragen: "Fragen", statZeit: "Zeitlimit", statBestehen: "zum Bestehen",
+    pruefungStarten: "Prüfung starten ›",
+    frageVon: function(n,g){ return 'Frage ' + n + ' von ' + g; },
+    zurueck: "← Zurück",
+    antwortKg: "Ihre Antwort (in kg)",
+    fehlAntwort: "Bitte beantworten Sie die Frage, bevor Sie fortfahren.",
+    vorAbsenden: "Vor dem Absenden",
+    eigenLabel: "Eigenständigkeitserklärung:",
+    eigenText: "Hiermit bestätige ich, dass ich die vorstehende Theorieprüfung zur Ausbildung für Flurförderzeuge selbstständig und ohne Verwendung nicht zugelassener Hilfsmittel abgelegt habe.",
+    dsgvoLabel: "Datenschutzhinweis:",
+    dsgvoText: "Ich habe zur Kenntnis genommen, dass meine personenbezogenen Daten (Name, Geburtsdatum, Prüfungsergebnisse) zum Zweck des Qualifikationsnachweises digital verarbeitet werden. Gemäß den Vorgaben der DGUV Vorschrift 68 und DGUV Grundsatz 308-001 ist der Ausbilder verpflichtet, die Prüfungsunterlagen als Nachweis der Befähigung für einen Zeitraum von 10 Jahren revisionssicher zu archivieren. Eine Weitergabe an Dritte erfolgt ausschließlich im Rahmen gesetzlicher Nachweispflichten gegenüber Berufsgenossenschaften oder Behörden.",
+    absenden: "Prüfung abschicken",
+    fehlErklaerungen: "Bitte bestätigen Sie beide Erklärungen, bevor Sie die Prüfung abschicken.",
+    bestanden: "Bestanden!",
+    nichtBestanden: "Leider nicht bestanden",
+    scoreText: function(r,g){ return r + ' von ' + g + ' Fragen richtig beantwortet (mindestens 32 erforderlich).'; },
+    hintPass: "Ihr Ergebnis wurde übermittelt. Sie erhalten Ihr Prüfungsprotokoll in Kürze per E-Mail.",
+    hintFail: "Ihr Ergebnis wurde übermittelt. Bitte wenden Sie sich an Ihren Ausbilder, um einen Termin für die Nachprüfung zu vereinbaren.",
+    fehlUebermittlungTitel: "Übermittlung fehlgeschlagen",
+    zurueckStart: "← Zurück zur Startseite"
+  },
+  pl: {
+    pageTitle: "Egzamin teoretyczny Stopień 1 – ProDrive Akademie Niederbayern",
+    topbarSub: "Egzamin teoretyczny Stopień 1 · DGUV Grundsatz 308-001",
+    anmeldung: "Logowanie",
+    regnrFrage: "Proszę podać swój numer rejestracyjny.",
+    weiter: "Dalej →",
+    pruefeLaeuft: "Sprawdzam…",
+    fehlLeer: "Proszę podać numer rejestracyjny.",
+    fehlLeerName: "Proszę podać imię i nazwisko.",
+    fehlNichtGefunden: "Nie znaleziono numeru rejestracyjnego.",
+    fehlKeineFreigabe: "Ten egzamin nie został jeszcze zatwierdzony przez Twojego instruktora. Proszę skontaktować się z nim przed rozpoczęciem egzaminu.",
+    fehlBereitsBestanden: "Ten egzamin jest dla Ciebie zamknięty i nie można go ponownie zdawać. W razie pytań skontaktuj się ze swoim instruktorem.",
+    fehlVerbindung: "Połączenie nie powiodło się. Spróbuj ponownie.",
+    welcomeTitel: "Egzamin teoretyczny Stopień 1",
+    welcomeSub: "Ten egzamin obejmuje wszystkie podstawy teoretyczne zgodnie z <b>DGUV Grundsatz 308-001</b> dotyczące bezpiecznej obsługi wózków widłowych. Proszę odpowiedzieć na wszystkie pytania starannie — egzamin można przeprowadzić tylko raz.",
+    statFragen: "Pytań", statZeit: "Limit czasu", statBestehen: "do zdania",
+    pruefungStarten: "Rozpocznij egzamin ›",
+    frageVon: function(n,g){ return 'Pytanie ' + n + ' z ' + g; },
+    zurueck: "← Wstecz",
+    antwortKg: "Twoja odpowiedź (w kg)",
+    fehlAntwort: "Proszę odpowiedzieć na pytanie, zanim przejdziesz dalej.",
+    vorAbsenden: "Przed wysłaniem",
+    eigenLabel: "Oświadczenie o samodzielności:",
+    eigenText: "Niniejszym potwierdzam, że powyższy egzamin teoretyczny w ramach szkolenia na wózki widłowe zdałem/zdałam samodzielnie i bez użycia niedozwolonych pomocy.",
+    dsgvoLabel: "Informacja o ochronie danych:",
+    dsgvoText: "Przyjmuję do wiadomości, że moje dane osobowe (imię i nazwisko, data urodzenia, wyniki egzaminu) są przetwarzane cyfrowo w celu udokumentowania kwalifikacji. Zgodnie z wymogami DGUV Vorschrift 68 oraz DGUV Grundsatz 308-001 instruktor jest zobowiązany do archiwizowania dokumentacji egzaminacyjnej jako dowodu kwalifikacji przez okres 10 lat w sposób zgodny z wymogami rewizyjnymi. Przekazanie danych osobom trzecim następuje wyłącznie w ramach ustawowych obowiązków dokumentacyjnych wobec Berufsgenossenschaft lub organów urzędowych.",
+    absenden: "Wyślij egzamin",
+    fehlErklaerungen: "Proszę potwierdzić oba oświadczenia przed wysłaniem egzaminu.",
+    bestanden: "Zdany!",
+    nichtBestanden: "Niestety nie zdany",
+    scoreText: function(r,g){ return r + ' z ' + g + ' pytań odpowiedziano poprawnie (wymagane co najmniej 32).'; },
+    hintPass: "Twój wynik został przesłany. Wkrótce otrzymasz protokół egzaminu e-mailem.",
+    hintFail: "Twój wynik został przesłany. Proszę skontaktować się z instruktorem, aby umówić termin egzaminu poprawkowego.",
+    fehlUebermittlungTitel: "Przesyłanie nie powiodło się",
+    zurueckStart: "← Powrót do strony głównej"
+  }
+};
+
+var urlParams = new URLSearchParams(window.location.search);
+var lang = urlParams.get('lang') || sessionStorage.getItem('lang') || 'de';
+if(lang !== 'pl') lang = 'de';
+var FRAGEN = (lang === 'pl') ? FRAGEN_PL : FRAGEN_DE;
+var T = TXT[lang];
+document.documentElement.lang = lang;
+
+function applyStaticText(){
+  document.title = T.pageTitle;
+  document.querySelector('.topbar p').textContent = T.topbarSub;
+  document.querySelector('#loginScreen .q-num').textContent = T.anmeldung;
+  document.querySelector('#loginScreen .q-text').textContent = T.regnrFrage;
+  document.getElementById('loginNextBtn').innerHTML = T.weiter;
+  document.querySelector('.welcome-titel').textContent = T.welcomeTitel;
+  document.querySelector('.welcome-sub').innerHTML = T.welcomeSub;
+  var wg = document.querySelectorAll('.wg span');
+  wg[0].textContent = T.statFragen; wg[1].textContent = T.statZeit; wg[2].textContent = T.statBestehen;
+  document.querySelector('.start-btn').innerHTML = T.pruefungStarten;
+  document.getElementById('backBtn').innerHTML = T.zurueck;
+  document.getElementById('nextBtn').innerHTML = T.weiter;
+  document.querySelector('.final-title').textContent = T.vorAbsenden;
+  var consentPs = document.querySelectorAll('.consent p');
+  consentPs[0].innerHTML = '<b>' + T.eigenLabel + '</b> ' + T.eigenText;
+  consentPs[1].innerHTML = '<b>' + T.dsgvoLabel + '</b> ' + T.dsgvoText;
+  document.getElementById('submitBtn').textContent = T.absenden;
+  document.getElementById('resBackBtn').innerHTML = T.zurueckStart;
+}
+applyStaticText();
+
+var cur = 0;
+var answers = {};
+var regnr = '';
+var timeLeft = 45*60;
+var timerHandle = null;
+var startTime = null;
+
+var vorname = '';
+var nachname = '';
+
+(function(){
+  var urlRegnr = urlParams.get('regnr');
+  if(!urlRegnr) return;
+  document.getElementById('regnr').value = urlRegnr;
+  var authRegnr = sessionStorage.getItem('authRegnr');
+  var authVorname = sessionStorage.getItem('authVorname');
+  var authNachname = sessionStorage.getItem('authNachname');
+  if(authRegnr === urlRegnr && authVorname && authNachname){
+    document.getElementById('vorname').value = authVorname;
+    document.getElementById('nachname').value = authNachname;
+    startWelcome();
+  }
+})();
+
+async function startWelcome(){
+  regnr = document.getElementById('regnr').value.trim();
+  vorname = document.getElementById('vorname').value.trim();
+  nachname = document.getElementById('nachname').value.trim();
+  var errBox = document.getElementById('loginErrBox');
+  var btn = document.getElementById('loginNextBtn');
+  errBox.style.display = 'none';
+
+  if(!regnr){ errBox.textContent = T.fehlLeer; errBox.style.display = 'block'; return; }
+  if(!vorname || !nachname){ errBox.textContent = T.fehlLeerName; errBox.style.display = 'block'; return; }
+
+  btn.disabled = true;
+  btn.textContent = T.pruefeLaeuft;
+  try {
+    var res = await fetch(ZUGANGSPRUEFUNG_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ registrierungsnummer: regnr, vorname: vorname, nachname: nachname })
+    });
+    var data = await res.json();
+    var fVal = data.pruefung_stufe1_freigegeben;
+    if(fVal && typeof fVal === 'object') fVal = fVal.Value;
+    var freigegeben = fVal === true || fVal === 'Ja' || fVal === 'True';
+    var geschlossen = fVal === 'Geschlossen';
+
+    if(!(data && data.zugang === true)){
+      errBox.textContent = data.grund || T.fehlNichtGefunden;
+      errBox.style.display = 'block';
+    } else if(geschlossen){
+      errBox.textContent = T.fehlBereitsBestanden;
+      errBox.style.display = 'block';
+    } else if(!freigegeben){
+      errBox.textContent = T.fehlKeineFreigabe;
+      errBox.style.display = 'block';
+    } else {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('welcomeScreen').style.display = 'block';
+    }
+  } catch(e){
+    errBox.textContent = T.fehlVerbindung;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = T.weiter;
+  }
+}
+
+function startPruefung(){
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('questionScreen').style.display = 'block';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('timerBox').style.display = 'block';
+  startTime = Date.now();
+  renderQuestion();
+  timerHandle = setInterval(tick, 1000);
+}
+
+function tick(){
+  timeLeft--;
+  var m = Math.floor(timeLeft/60), s = timeLeft%60;
+  var box = document.getElementById('timerBox');
+  box.textContent = m + ':' + (s<10?'0':'') + s;
+  if(timeLeft <= 300) box.classList.add('urgent');
+  if(timeLeft <= 0){
+    clearInterval(timerHandle);
+    submitPruefung(true);
+  }
+}
+
+function renderQuestion(){
+  var f = FRAGEN[cur];
+  document.getElementById('qLabel').textContent = T.frageVon(cur+1, FRAGEN.length);
+  document.getElementById('qText').textContent = f.text;
+  document.getElementById('stepCount').textContent = (cur+1) + ' / ' + FRAGEN.length;
+  document.getElementById('pbar').style.width = ((cur)/FRAGEN.length*100) + '%';
+  document.getElementById('backBtn').disabled = (cur === 0);
+
+  var host = document.getElementById('qOpts');
+  host.innerHTML = '';
+  if(f.image){
+    var img = document.createElement('img');
+    img.src = f.image;
+    img.className = 'q-image';
+    host.appendChild(img);
+  }
+  if(f.type === 'number'){
+    var wrap = document.createElement('div');
+    wrap.className = 'num-field';
+    wrap.innerHTML = '<label>' + T.antwortKg + '</label><input type="number" id="numAnswer" inputmode="numeric">';
+    host.appendChild(wrap);
+    var inp = wrap.querySelector('input');
+    if(answers[f.num] !== undefined) inp.value = answers[f.num];
+    inp.addEventListener('input', function(){ answers[f.num] = this.value; });
+  } else {
+    var opts = document.createElement('div');
+    opts.className = 'opts';
+    f.opts.forEach(function(txt, i){
+      var lbl = document.createElement('label');
+      lbl.className = 'opt' + (answers[f.num] === i ? ' sel' : '');
+      lbl.innerHTML = '<input type="radio" name="qopt" ' + (answers[f.num] === i ? 'checked' : '') + '><span class="check"></span><span>' + txt + '</span>';
+      lbl.addEventListener('click', function(){
+        answers[f.num] = i;
+        Array.prototype.forEach.call(opts.querySelectorAll('.opt'), function(o){ o.classList.remove('sel'); });
+        lbl.classList.add('sel');
+        lbl.querySelector('input').checked = true;
+      });
+      opts.appendChild(lbl);
+    });
+    host.appendChild(opts);
+  }
+}
+
+function goBack(){
+  if(cur === 0) return;
+  cur--;
+  renderQuestion();
+}
+
+function zurueckZurStartseite(){
+  var params = [];
+  if(regnr) params.push('regnr=' + encodeURIComponent(regnr));
+  if(lang && lang !== 'de') params.push('lang=' + encodeURIComponent(lang));
+  window.location.href = BASE + 'login.html' + (params.length ? '?' + params.join('&') : '');
+}
+
+function goNext(){
+  var f = FRAGEN[cur];
+  if(answers[f.num] === undefined || answers[f.num] === ''){
+    alert(T.fehlAntwort);
+    return;
+  }
+  if(cur < FRAGEN.length - 1){
+    cur++;
+    renderQuestion();
+  } else {
+    document.getElementById('pbar').style.width = '100%';
+    document.getElementById('questionScreen').style.display = 'none';
+    document.getElementById('finalScreen').style.display = 'block';
+  }
+}
+
+['ck-eigen','ck-dsgvo'].forEach(function(id){
+  document.getElementById(id).addEventListener('change', function(){
+    var ok = document.getElementById('ck-eigen').checked && document.getElementById('ck-dsgvo').checked;
+    document.getElementById('submitBtn').disabled = !ok;
+  });
+});
+
+function submitPruefung(auto){
+  clearInterval(timerHandle);
+  var eigen = document.getElementById('ck-eigen').checked;
+  var dsgvo = document.getElementById('ck-dsgvo').checked;
+  if(!auto && (!eigen || !dsgvo)){
+    document.getElementById('errBox').textContent = T.fehlErklaerungen;
+    document.getElementById('errBox').style.display = 'block';
+    return;
+  }
+
+  var dauer = Math.round((Date.now() - startTime)/1000);
+
+  var payload = {
+    regnr: regnr,
+    kurs: 'stufe1',
+    antworten: answers,
+    eigenstaendigkeitserklaerung: eigen,
+    datenschutzerklaerung: dsgvo,
+    dauer_sekunden: dauer,
+    automatisch_abgesendet: !!auto
+  };
+
+  document.getElementById('finalScreen').style.display = 'none';
+  document.getElementById('questionScreen').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('timerBox').style.display = 'none';
+
+  fetch(PRUEFUNG_STUFE1_URL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  }).then(function(res){
+    if(!res.ok) throw new Error('http');
+    return res.json();
+  }).then(function(data){
+    if(!data || data.success === false) throw new Error('backend');
+    zeigeErgebnis(!!data.bestanden, data.richtige_antworten, data.gesamt_fragen);
+  }).catch(function(){
+    zeigeUebermittlungsfehler();
+  });
+}
+
+function zeigeErgebnis(bestanden, richtig, gesamt){
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('resIcon').textContent = bestanden ? '✅' : '❌';
+  var t = document.getElementById('resTitle');
+  t.textContent = bestanden ? T.bestanden : T.nichtBestanden;
+  t.className = 'result-title ' + (bestanden ? 'pass' : 'fail');
+  document.getElementById('resScore').textContent = T.scoreText(richtig, gesamt);
+  document.getElementById('resHint').textContent = bestanden ? T.hintPass : T.hintFail;
+}
+
+function zeigeUebermittlungsfehler(){
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('resIcon').textContent = '⚠️';
+  var t = document.getElementById('resTitle');
+  t.textContent = T.fehlUebermittlungTitel;
+  t.className = 'result-title fail';
+  document.getElementById('resScore').textContent = '';
+  document.getElementById('resHint').textContent = T.fehlVerbindung;
+}
+</script>
+<script defer src="schriftgroesse.js"></script>
+<script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
