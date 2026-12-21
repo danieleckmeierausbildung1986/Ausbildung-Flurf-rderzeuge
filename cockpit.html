@@ -422,6 +422,7 @@ async function doLogin(){
       authBenutzername = benutzername;
       authPasswort = passwort;
       authName = data.name || '';
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: authName }));
       document.getElementById('loginWrap').style.display = 'none';
       document.getElementById('page').style.display = 'block';
       document.getElementById('greet').textContent = 'Cockpit — ' + authName;
@@ -439,6 +440,17 @@ async function doLogin(){
     btn.disabled = false; btn.textContent = 'Anmelden →';
   }
 }
+
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer01-Login gespeichert hat ──
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername === 'Trainer01' && saved.passwort){
+    document.getElementById('benutzername').value = saved.benutzername;
+    document.getElementById('passwort').value = saved.passwort;
+    doLogin();
+  }
+})();
 
 document.getElementById('today').textContent = new Date().toLocaleDateString('de-DE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 

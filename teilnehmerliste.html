@@ -173,6 +173,7 @@ async function doLogin(){
     if(data && data.zugang === true){
       authBenutzername = benutzername;
       authPasswort = passwort;
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: data.name || '' }));
       document.getElementById('loginCard').style.display = 'none';
       document.getElementById('listCard').style.display = 'block';
       ladeListe();
@@ -186,6 +187,17 @@ async function doLogin(){
     btn.disabled = false;
   }
 }
+
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer-Login gespeichert hat ──
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername && saved.passwort){
+    document.getElementById('benutzername').value = saved.benutzername;
+    document.getElementById('passwort').value = saved.passwort;
+    doLogin();
+  }
+})();
 
 function heuteAlsISO(){
   var d = new Date();

@@ -467,7 +467,7 @@ async function doLogin(){
     });
     var data = await res.json();
     if(data && data.zugang === true){
-      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, name: data.name || '' }));
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: data.name || '' }));
       showTools(data.name, benutzername);
       stelleOffeneSparteWiederHer();
     } else {
