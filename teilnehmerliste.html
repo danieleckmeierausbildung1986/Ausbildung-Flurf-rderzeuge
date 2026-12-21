@@ -72,6 +72,21 @@ tr:last-child td{border-bottom:none}
 }
 .print-btn:hover{border-color:var(--blue);color:var(--blue)}
 .print-title{display:none}
+.login-body{padding:4px 2px 2px}
+.lf{margin-bottom:16px}
+.lf label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.lf input{
+  width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:12px;
+  font-size:15px;color:var(--ink);font-family:inherit;
+}
+.lf input:focus{outline:none;border-color:var(--blue)}
+.login-btn{
+  width:100%;padding:14px;border:none;border-radius:12px;background:var(--blue);color:#fff;
+  font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;
+}
+.login-btn:hover:not(:disabled){background:var(--blue-d)}
+.login-btn:disabled{opacity:.6;cursor:default}
+.lerr{color:#c0392b;font-size:13px;margin-top:10px;min-height:16px}
 @media print{
   body{background:#fff;padding:0;display:block}
   body::before{display:none}
@@ -90,7 +105,22 @@ tr:last-child td{border-bottom:none}
     <h1>Teilnehmerliste</h1>
     <p>Wer hat sich an einem bestimmten Tag angemeldet?</p>
   </div>
-  <div class="card">
+  <div class="card" id="loginCard">
+    <div class="login-body">
+      <div class="lf">
+        <label>Benutzername</label>
+        <input type="text" id="benutzername" autocomplete="off">
+      </div>
+      <div class="lf">
+        <label>Passwort</label>
+        <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+      <div class="lerr" id="lerr"></div>
+    </div>
+  </div>
+
+  <div class="card" id="listCard" style="display:none">
     <div class="filter-row">
       <div class="filter-wrap">
         <label>Datum</label>
@@ -116,7 +146,46 @@ tr:last-child td{border-bottom:none}
 </div>
 
 <script>
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
 var FLOW_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/16/workflows/696829c1562d4c0fa018cac703274abc/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=sDrIZiTTf9JG2cbnbS1Yjbk2kVIjlN0Khip_XUgM7bs';
+
+var authBenutzername = '';
+var authPasswort = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.textContent = '';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('listCard').style.display = 'block';
+      ladeListe();
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+  } finally {
+    btn.textContent = 'Anmelden →';
+    btn.disabled = false;
+  }
+}
 
 function heuteAlsISO(){
   var d = new Date();
@@ -194,7 +263,7 @@ async function ladeListe(){
     var resp = await fetch(FLOW_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ datum: datum })
+      body: JSON.stringify({ datum: datum, benutzername: authBenutzername, passwort: authPasswort })
     });
     var d = await resp.json();
     var teilnehmer = (d && d.teilnehmer) ? d.teilnehmer : [];
@@ -213,7 +282,6 @@ async function ladeListe(){
   btn.textContent = 'Liste abrufen';
 }
 
-ladeListe();
 </script>
 </body>
 </html>
