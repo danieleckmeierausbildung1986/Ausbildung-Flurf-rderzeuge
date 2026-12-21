@@ -77,6 +77,19 @@ body::before{
   font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;text-decoration:none;
 }
 .back-btn:hover{border-color:var(--blue);color:var(--blue)}
+.lf{margin-bottom:16px}
+.lf label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.lf input{
+  width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;
+  font-size:14px;background:#fafbfc;color:var(--ink);font-family:inherit;
+}
+.lf input:focus{outline:none;border-color:var(--blue);background:#fff}
+.login-btn{
+  width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  color:#fff;font-size:16px;font-weight:700;cursor:pointer;transition:opacity .15s;
+}
+.login-btn:hover:not(:disabled){opacity:.9}
+.login-btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -85,7 +98,20 @@ body::before{
     <h1>Stempeluhr</h1>
     <p>Arbeitszeit für die Dozenten-Honorarabrechnung</p>
   </div>
-  <div class="card">
+  <div class="card" id="loginCard">
+    <div class="lf">
+      <label>Benutzername</label>
+      <input type="text" id="benutzername" autocomplete="off">
+    </div>
+    <div class="lf">
+      <label>Passwort</label>
+      <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+    <div class="status error" id="lerr" style="display:none"></div>
+  </div>
+
+  <div class="card" id="mainCard" style="display:none">
     <div class="clock" id="clock">--:--:--</div>
     <div class="clock-date" id="clockDate"></div>
 
@@ -136,6 +162,43 @@ body::before{
 // TODO: FLOW_URL muss noch mit der echten Power-Automate-URL befüllt werden
 // (Flow "Stempeluhr" auf Basis der SharePoint-Liste "Dozent_Zeiterfassung", siehe CLAUDE.md)
 var FLOW_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/29/workflows/646dd6c138984e90b8bf6b9024c3e6e8/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ef-vBZ9ElDPDvLFaDoAj7EJv_bF--VVyAmfEYOk16g4';
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('mainCard').style.display = 'block';
+      ladeStatus();
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
+  }
+}
 
 var offenerEintrag = null; // {id, einstempelzeit}
 
@@ -213,7 +276,7 @@ async function ladeStatus(){
     var resp = await fetch(FLOW_URL, {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ aktion: 'status' })
+      body: JSON.stringify({ aktion: 'status', benutzername: authBenutzername, passwort: authPasswort })
     });
     var d = await resp.json();
     if(d && d.offen){
@@ -261,7 +324,7 @@ async function einstempeln(){
   var standort = await holeStandort();
   btn.innerHTML = '<span class="spinner"></span>Wird gestartet…';
   try{
-    var payload = { aktion:'einstempeln', firma: getFirmaWert(), schulung: document.getElementById('schulung').value.trim(), notiz: document.getElementById('notiz').value.trim() };
+    var payload = { aktion:'einstempeln', firma: getFirmaWert(), schulung: document.getElementById('schulung').value.trim(), notiz: document.getElementById('notiz').value.trim(), benutzername: authBenutzername, passwort: authPasswort };
     if(standort){
       payload.standort_lat = standort.lat;
       payload.standort_lon = standort.lon;
@@ -298,7 +361,7 @@ async function ausstempeln(){
     var resp = await fetch(FLOW_URL, {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ aktion:'ausstempeln', notiz: document.getElementById('notiz').value.trim() })
+      body: JSON.stringify({ aktion:'ausstempeln', notiz: document.getElementById('notiz').value.trim(), benutzername: authBenutzername, passwort: authPasswort })
     });
     var d = await resp.json();
     if(d && d.success){
@@ -316,7 +379,6 @@ async function ausstempeln(){
   btn.innerHTML = 'Ausstempeln';
 }
 
-ladeStatus();
 </script>
 </body>
 </html>
