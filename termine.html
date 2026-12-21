@@ -63,6 +63,18 @@ nav{
 .ta-btn-add-vorschlag:hover{opacity:.85}
 
 footer{text-align:center;padding:24px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+
+.login-wrap{max-width:380px;margin:60px auto;padding:0 24px}
+.login-card{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:28px}
+.login-card h1{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:18px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.login-field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;color:var(--ink)}
+.login-field input:focus{outline:none;border-color:var(--blue)}
+.login-btn{width:100%;padding:13px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.login-btn:hover:not(:disabled){background:var(--blue-d)}
+.login-btn:disabled{opacity:.6;cursor:default}
+.login-err{color:var(--red);font-size:13px;margin-top:12px;display:none}
 </style>
 </head>
 <body>
@@ -76,7 +88,23 @@ footer{text-align:center;padding:24px;font-size:13px;color:var(--muted);border-t
   </div>
 </nav>
 
-<div class="page">
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h1>Trainer-Login</h1>
+    <div class="login-field">
+      <label>Benutzername</label>
+      <input type="text" id="benutzername" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Passwort</label>
+      <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+    <div class="login-err" id="lerr"></div>
+  </div>
+</div>
+
+<div class="page" id="mainCard" style="display:none">
   <div class="page-head">
     <img src="logos/logo_terminanfragen.jpg" alt="Terminanfragen">
     <div>
@@ -97,11 +125,57 @@ footer{text-align:center;padding:24px;font-size:13px;color:var(--muted);border-t
 
 <script>
 // ── Zugriffsschutz: nur eingeloggte Trainer ──────────────────────
-var trainerAuth = null;
-try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
-if(!trainerAuth || !trainerAuth.name){
-  window.location.replace('trainerbereich.html');
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+var authName = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      authName = data.name || '';
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: authName }));
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('mainCard').style.display = 'block';
+      ladeAnfragen();
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
+  }
 }
+
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer-Login gespeichert hat ──
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername && saved.passwort){
+    document.getElementById('benutzername').value = saved.benutzername;
+    document.getElementById('passwort').value = saved.passwort;
+    doLogin();
+  }
+})();
 
 var TERMINANFRAGEN_ABRUFEN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/8c549e94aeb24ea6b0165e7422d5790d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nI1jC_sh0gcZ2AQLM4qpzHD-MF_gB7Dsc4P5B_aczjE';
 var TERMIN_ENTSCHEIDEN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/08/workflows/95d0600d6cbb4da1bfbb437ba930f721/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=g2RUtTdKowcW561B57Xpu_-XdtlP4-2ZJDmVn1E6glQ';
@@ -118,7 +192,7 @@ async function ladeAnfragen(){
   statusEl.textContent = 'Lade Anfragen…';
   listEl.innerHTML = '';
   try{
-    var res = await fetch(TERMINANFRAGEN_ABRUFEN_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    var res = await fetch(TERMINANFRAGEN_ABRUFEN_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort })});
     var data = await res.json();
     var list = Array.isArray(data) ? data : (data.value || []);
     if(list.length === 0){
@@ -229,10 +303,12 @@ async function entscheiden(id, entscheidung){
       body: JSON.stringify({
         anfragen_id: id,
         entscheidung: entscheidung,
-        trainer_name: trainerAuth.name,
+        trainer_name: authName,
         bestaetigter_termin: bestaetigterTerminVon,
         bestaetigter_termin_bis: bestaetigterTerminBis,
-        kommentar: kommentar
+        kommentar: kommentar,
+        benutzername: authBenutzername,
+        passwort: authPasswort
       })
     });
     if(res.ok || res.status === 202){
@@ -248,7 +324,6 @@ async function entscheiden(id, entscheidung){
   }
 }
 
-ladeAnfragen();
 </script>
 <script defer src="schriftgroesse.js"></script>
 <script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
