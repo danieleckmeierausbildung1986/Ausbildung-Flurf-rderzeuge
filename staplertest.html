@@ -115,6 +115,10 @@ table.parkour td.sum-col{background:#fafbfc;font-weight:700;color:var(--blue-d)}
 .msg.err{display:block;background:#fbdcdc;color:#8a1f1f}
 .back-link{display:block;text-align:center;margin-top:14px;color:rgba(255,255,255,.7);font-size:13px;text-decoration:none}
 .back-link:hover{color:#fff}
+.login-card{max-width:420px;margin:0 auto}
+.login-card .head-field{margin-bottom:16px;flex:none}
+.login-card .save-btn{width:100%}
+.lerr{margin-top:12px;text-align:center;font-size:13px;font-weight:600;padding:10px;border-radius:8px;background:#fbdcdc;color:#8a1f1f;display:none}
 
 @media(max-width:760px){
   table.parkour{font-size:10.5px}
@@ -127,7 +131,21 @@ table.parkour td.sum-col{background:#fafbfc;font-weight:700;color:var(--blue-d)}
     <h1>Staplertest – Praxisbeurteilung Frontgabelstapler</h1>
     <p>Trainerbereich · ProDrive Akademie Niederbayern</p>
   </div>
-  <div class="card">
+  <div class="card login-card" id="loginCard">
+    <div class="title-bar">Trainer-Login</div>
+    <div class="head-field">
+      <label>Benutzername</label>
+      <input type="text" id="benutzername" autocomplete="off">
+    </div>
+    <div class="head-field">
+      <label>Passwort</label>
+      <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="save-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+    <div class="lerr" id="lerr"></div>
+  </div>
+
+  <div class="card" id="mainCard" style="display:none">
     <div class="title-bar">Staplertest</div>
 
     <div class="head-row">
@@ -271,12 +289,44 @@ table.parkour td.sum-col{background:#fafbfc;font-weight:700;color:var(--blue-d)}
 </div>
 
 <script>
-var trainerAuth = null;
-try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
-if(!trainerAuth || !trainerAuth.name){
-  window.location.replace('trainerbereich.html');
-} else {
-  document.getElementById('nameBeurteiler').value = trainerAuth.name;
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+var authName = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      authName = data.name || '';
+      document.getElementById('nameBeurteiler').value = authName;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('mainCard').style.display = 'block';
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
+  }
 }
 
 var FLOW_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/10/workflows/6227bec9f0fe4fe18d6f1e33ee86c7ea/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=xn-YbchLNSMPKaGqTmvcMPDfg0seLUcLyY6Q_e8teSI';
@@ -424,6 +474,8 @@ function sammleDaten(){
   });
 
   return {
+    benutzername: authBenutzername,
+    passwort: authPasswort,
     name_fahrer: document.getElementById('nameFahrer').value,
     name_beurteiler: document.getElementById('nameBeurteiler').value,
     datum: document.getElementById('datum').value,
@@ -444,7 +496,7 @@ function sammleDaten(){
 
 function formularZuruecksetzen(){
   document.getElementById('nameFahrer').value = '';
-  document.getElementById('nameBeurteiler').value = trainerAuth && trainerAuth.name ? trainerAuth.name : '';
+  document.getElementById('nameBeurteiler').value = authName;
   document.getElementById('datum').value = '';
   document.getElementById('dienstleisterSelect').value = '';
 
