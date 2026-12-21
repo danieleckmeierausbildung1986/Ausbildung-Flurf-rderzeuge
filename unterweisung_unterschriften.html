@@ -78,7 +78,16 @@ nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-
   <h1 class="page-title">Unterschriftenliste</h1>
   <p class="page-sub">Registrierungsnummer der Buchung eingeben, um die Teilnehmerliste zu laden. Jeder Teilnehmer unterschreibt direkt auf diesem Gerät.</p>
 
-  <div class="card">
+  <div class="card" id="loginCard">
+    <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Benutzername</label>
+    <input type="text" id="benutzername" autocomplete="off" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;font-family:inherit;margin-bottom:16px">
+    <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Passwort</label>
+    <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;font-family:inherit;margin-bottom:16px">
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()" style="width:100%">Anmelden →</button>
+    <div class="error-box" id="lerr" style="display:none"></div>
+  </div>
+
+  <div class="card" id="mainCard" style="display:none">
     <div id="loadSection">
       <div style="margin-bottom:20px">
         <label style="display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Unternehmen suchen</label>
@@ -134,13 +143,43 @@ var UNTERWEISUNG_ABRUFEN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01
 var UNTERWEISUNG_SPEICHERN_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/14/workflows/a414fb57d0a8428fa6994924d3ad73a5/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=IgOU5fNV0BxQ1IDqiL15F3LYzUhh2BFD9AjI_astlQ0';
 
 // ── Trainer-Zugangsprüfung ──
-(function(){
-  var trainerAuth = null;
-  try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
-  if(!trainerAuth || !trainerAuth.name){
-    window.location.href = 'trainerbereich.html';
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('mainCard').style.display = 'block';
+      ladeFirmenverzeichnis();
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
   }
-})();
+}
 
 var aktuelleFirma = '', aktuellesDatum = '', aktuelleRegnr = '';
 var teilnehmer = []; // { nachname, vorname, geburtsdatum, status:'offen'|'unterschrieben'|'entschuldigt', unterschrift: null|dataUrl }
@@ -151,18 +190,18 @@ var params = new URLSearchParams(window.location.search);
 var urlRegnr = params.get('regnr');
 if(urlRegnr){ document.getElementById('regnrInput').value = urlRegnr; }
 
-// ── Firmenverzeichnis laden + durchsuchbar machen ──
-(async function ladeFirmenverzeichnis(){
+// ── Firmenverzeichnis laden + durchsuchbar machen (erst nach erfolgreichem Login aufgerufen) ──
+async function ladeFirmenverzeichnis(){
   var statusEl = document.getElementById('firmenListeStatus');
   try{
-    var res = await fetch(UNTERWEISUNG_FIRMEN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var res = await fetch(UNTERWEISUNG_FIRMEN_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort }) });
     var data = await res.json();
     alleFirmen = (data && data.unternehmen) ? data.unternehmen : [];
     statusEl.textContent = alleFirmen.length ? '' : 'Noch keine Unternehmen erfasst.';
   }catch(e){
     statusEl.textContent = 'Firmenverzeichnis konnte nicht geladen werden — Suche nach Registrierungsnummer weiterhin möglich.';
   }
-})();
+}
 
 document.getElementById('firmaSuche').addEventListener('input', function(){
   var q = this.value.trim().toLowerCase();
@@ -190,7 +229,7 @@ async function ladeListe(idFromSearch){
   try{
     var res = await fetch(UNTERWEISUNG_ABRUFEN_URL, {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ unternehmens_id: regnr })
+      body: JSON.stringify({ unternehmens_id: regnr, benutzername: authBenutzername, passwort: authPasswort })
     });
     var data = await res.json();
     if(!data || !data.teilnehmer || !data.teilnehmer.length){
@@ -363,7 +402,9 @@ async function listeSpeichern(){
         datum: aktuellesDatum,
         teilnehmer: teilnehmer.map(function(t){
           return { nachname: t.nachname, vorname: t.vorname, geburtsdatum: t.geburtsdatum, status: t.status, unterschrift_base64: t.unterschrift };
-        })
+        }),
+        benutzername: authBenutzername,
+        passwort: authPasswort
       })
     });
     var alleUnterschrieben = teilnehmer.every(function(t){ return t.status === 'unterschrieben'; });
