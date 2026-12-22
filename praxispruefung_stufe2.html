@@ -164,8 +164,29 @@ body{
   <div class="stage">
     <div class="progress" id="progressWrap" style="display:none"><div class="progress-bar" id="pbar"></div></div>
 
+    <!-- ===== SCREEN 0: TRAINER-LOGIN ===== -->
+    <div id="trainerLoginScreen">
+      <div class="q-body">
+        <div class="q-num">Trainer-Login</div>
+        <div class="q-text">Bitte zuerst anmelden</div>
+        <div class="field">
+          <label>Benutzername</label>
+          <input type="text" id="tBenutzername" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Passwort</label>
+          <input type="password" id="tPasswort" autocomplete="off" onkeydown="if(event.key==='Enter')doTrainerLogin()">
+        </div>
+        <div class="err-box" id="tLoginErrBox"></div>
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn back" onclick="zurueckZurAuswahl()">← Zurück zur Praxisprüfung</button>
+        <button class="nav-btn next" id="tLoginBtn" onclick="doTrainerLogin()">Anmelden →</button>
+      </div>
+    </div>
+
     <!-- ===== SCREEN 1: LOGIN / TEILNEHMER ===== -->
-    <div id="loginScreen">
+    <div id="loginScreen" style="display:none">
       <div class="q-body">
         <img class="login-illustration" id="loginIllu" src="format_icons/kurs_stufe2_illu.png" alt="">
         <div class="q-num">Prüfer-Anmeldung</div>
@@ -535,12 +556,62 @@ var geburtsdatum = '', geburtsort = '', kursBeginn = '', kursEnde = '';
   }catch(e){}
 })();
 
+// ── Zugriffsschutz: nur eingeloggte Trainer dürfen Prüflingsliste laden/Ergebnisse eintragen ──
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+
+async function doTrainerLogin(){
+  var benutzername = document.getElementById('tBenutzername').value.trim();
+  var passwort = document.getElementById('tPasswort').value;
+  var errEl = document.getElementById('tLoginErrBox');
+  var btn = document.getElementById('tLoginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      if(data.name) document.getElementById('pruefername').value = data.name;
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: data.name || '' }));
+      showScreen('loginScreen');
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
+  }
+}
+
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer-Login gespeichert hat ──
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername && saved.passwort){
+    document.getElementById('tBenutzername').value = saved.benutzername;
+    document.getElementById('tPasswort').value = saved.passwort;
+    doTrainerLogin();
+  }
+})();
+
 function zurueckZurAuswahl(){
   window.location.href = BASE + 'praxispruefung_start.html';
 }
 
 function showScreen(id){
-  ['loginScreen','check1Screen','check2Screen','auswertungScreen','abschlussScreen','resultScreen'].forEach(function(s){
+  ['trainerLoginScreen','loginScreen','check1Screen','check2Screen','auswertungScreen','abschlussScreen','resultScreen'].forEach(function(s){
     document.getElementById(s).style.display = (s===id) ? 'block' : 'none';
   });
   var progressMap = {check1Screen:25, check2Screen:50, auswertungScreen:75, abschlussScreen:95};
@@ -609,7 +680,7 @@ async function ladePruefungsliste(){
     var res = await fetch(url, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({})
+      body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort })
     });
     PRUEFLINGE = await res.json();
     if(!Array.isArray(PRUEFLINGE)) PRUEFLINGE = [];
@@ -837,7 +908,9 @@ async function submitPruefung(){
     text_8: istNachpruefung ? '1' : '0',
     text_9: String(fehler),
     text_10: bewertungstext,
-    text_11: fehlerbespr
+    text_11: fehlerbespr,
+    benutzername: authBenutzername,
+    passwort: authPasswort
   };
 
   // Nachprüfungen bekommen einen eigenen Datensatz in der Liste "Staplerprüfung_Nachpruefung"
@@ -867,7 +940,9 @@ async function submitPruefung(){
       text_8: formatDate(geburtsdatum),
       text_9: geburtsort,
       text_10: sigTeilnehmerUrl,
-      text_11: G.label
+      text_11: G.label,
+      benutzername: authBenutzername,
+      passwort: authPasswort
     };
     try { if(urls.zertifikat) await fetch(urls.zertifikat, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(dokPayload)}); } catch(e){}
   }
