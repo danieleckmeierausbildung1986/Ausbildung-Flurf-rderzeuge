@@ -87,6 +87,18 @@ nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-
 .footer-area{margin-top:24px;text-align:center}
 .refresh-btn{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 .refresh-btn:hover{color:var(--blue);border-color:var(--blue)}
+
+.login-wrap{max-width:380px;margin:60px auto;padding:0 24px}
+.login-card{background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-sm);padding:28px}
+.login-card h1{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:18px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:11px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.login-field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;color:var(--ink)}
+.login-field input:focus{outline:none;border-color:var(--blue)}
+.login-btn{width:100%;padding:13px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.login-btn:hover:not(:disabled){background:var(--blue-d)}
+.login-btn:disabled{opacity:.6;cursor:default}
+.login-err{color:var(--red);font-size:13px;margin-top:12px;display:none}
 </style>
 </head>
 <body>
@@ -98,7 +110,23 @@ nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-
   </div>
 </nav>
 
-<div class="page">
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h1>Trainer-Login</h1>
+    <div class="login-field">
+      <label>Benutzername</label>
+      <input type="text" id="benutzername" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Passwort</label>
+      <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+    <div class="login-err" id="lerr"></div>
+  </div>
+</div>
+
+<div class="page" id="mainCard" style="display:none">
   <div class="head-eyebrow">Theorieprüfungen · alle Schulungen</div>
   <h1>Theorieprüfungen freigeben</h1>
   <p>Erstprüfungen (Teilnehmer mit vollständig abgeschlossenem E-Learning) und Nachprüfungen (nicht bestandene Theorieprüfungen) jeweils nach Schulung sortiert freigeben.</p>
@@ -131,11 +159,58 @@ nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-
 </div>
 
 <script>
-var trainerAuth = null;
-try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
-if(!trainerAuth || !trainerAuth.name){
-  window.location.replace('trainerbereich.html');
+// ── Zugriffsschutz: nur eingeloggte Trainer ──────────────────────
+var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
+var authBenutzername = '';
+var authPasswort = '';
+var authName = '';
+
+async function doLogin(){
+  var benutzername = document.getElementById('benutzername').value.trim();
+  var passwort = document.getElementById('passwort').value;
+  var errEl = document.getElementById('lerr');
+  var btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
+  try{
+    var res = await fetch(TRAINER_LOGIN_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
+    });
+    var data = await res.json();
+    if(data && data.zugang === true){
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      authName = data.name || '';
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: authName }));
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('mainCard').style.display = 'block';
+      ladeAlle();
+    } else {
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
+      errEl.style.display = 'block';
+    }
+  } catch(e){
+    errEl.textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Anmelden →';
+  }
 }
+
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer-Login gespeichert hat ──
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername && saved.passwort){
+    document.getElementById('benutzername').value = saved.benutzername;
+    document.getElementById('passwort').value = saved.passwort;
+    doLogin();
+  }
+})();
 
 /* ============================================================
    KONFIGURATION
@@ -301,7 +376,7 @@ async function ladeKandidatenFuer(kurs){
   var liste = document.getElementById('liste-nach-' + kurs.id);
   liste.innerHTML = '<div class="loading">Lade Kandidaten …</div>';
   try{
-    var res = await fetch(kurs.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var res = await fetch(kurs.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort }) });
     var rows = await res.json();
     if(!Array.isArray(rows)) rows = [];
     renderKandidaten(kurs, rows);
@@ -349,7 +424,7 @@ async function freigeben(kursId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird freigegeben …';
   try{
-    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'freigeben' }) });
+    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'freigeben', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.kandidat');
     var status = row.querySelector('.k-status');
     status.className = 'k-status frei';
@@ -369,7 +444,7 @@ async function entziehen(kursId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird entzogen …';
   try{
-    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'entziehen' }) });
+    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'entziehen', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.kandidat');
     var status = row.querySelector('.k-status');
     status.className = 'k-status offen';
@@ -387,7 +462,7 @@ async function ladeKandidatenStufe2(){
   var liste = document.getElementById('liste-nach-stufe2');
   liste.innerHTML = '<div class="loading">Lade Kandidaten …</div>';
   try{
-    var res = await fetch(STUFE2_NACH.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var res = await fetch(STUFE2_NACH.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort }) });
     var rows = await res.json();
     if(!Array.isArray(rows)) rows = [];
     renderKandidatenStufe2(rows);
@@ -446,7 +521,7 @@ async function freigebenStufe2(geraetId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird freigegeben …';
   try{
-    await fetch(STUFE2_NACH.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'freigeben' }) });
+    await fetch(STUFE2_NACH.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'freigeben', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.k2-row');
     var status = row.querySelector('.k-status');
     status.className = 'k-status frei';
@@ -466,7 +541,7 @@ async function entziehenStufe2(geraetId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird entzogen …';
   try{
-    await fetch(STUFE2_NACH.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'entziehen' }) });
+    await fetch(STUFE2_NACH.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'entziehen', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.k2-row');
     var status = row.querySelector('.k-status');
     status.className = 'k-status offen';
@@ -489,7 +564,7 @@ async function ladeKandidatenErstFuer(kurs){
   }
   liste.innerHTML = '<div class="loading">Lade Kandidaten …</div>';
   try{
-    var res = await fetch(kurs.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var res = await fetch(kurs.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort }) });
     var rows = await res.json();
     if(!Array.isArray(rows)) rows = [];
     renderKandidatenErst(kurs, rows);
@@ -536,7 +611,7 @@ async function freigebenErst(kursId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird freigegeben …';
   try{
-    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'freigeben' }) });
+    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'freigeben', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.kandidat');
     var status = row.querySelector('.k-status');
     status.className = 'k-status frei';
@@ -556,7 +631,7 @@ async function entziehenErst(kursId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird entzogen …';
   try{
-    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'entziehen' }) });
+    await fetch(kurs.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, aktion: 'entziehen', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.kandidat');
     var status = row.querySelector('.k-status');
     status.className = 'k-status offen';
@@ -579,7 +654,7 @@ async function ladeKandidatenErstStufe2(){
   }
   liste.innerHTML = '<div class="loading">Lade Kandidaten …</div>';
   try{
-    var res = await fetch(STUFE2_ERST.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({}) });
+    var res = await fetch(STUFE2_ERST.kandidatenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort }) });
     var rows = await res.json();
     if(!Array.isArray(rows)) rows = [];
     renderKandidatenErstStufe2(rows);
@@ -677,7 +752,7 @@ async function freigebenErstStufe2(geraetId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird freigegeben …';
   try{
-    await fetch(STUFE2_ERST.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'freigeben' }) });
+    await fetch(STUFE2_ERST.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'freigeben', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.k2-row');
     var status = row.querySelector('.k-status');
     status.className = 'k-status frei';
@@ -697,7 +772,7 @@ async function entziehenErstStufe2(geraetId, regnr, btn){
   btn.disabled = true;
   btn.textContent = 'Wird entzogen …';
   try{
-    await fetch(STUFE2_ERST.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'entziehen' }) });
+    await fetch(STUFE2_ERST.freigebenUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ regnr: regnr, geraet: geraetId, aktion: 'entziehen', benutzername: authBenutzername, passwort: authPasswort }) });
     var row = btn.closest('.k2-row');
     var status = row.querySelector('.k-status');
     status.className = 'k-status offen';
@@ -717,9 +792,6 @@ function ladeAlle(){
   ladeKandidatenErstStufe2();
 }
 
-if(trainerAuth && trainerAuth.name){
-  ladeAlle();
-}
 </script>
 <script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
