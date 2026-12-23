@@ -131,30 +131,30 @@
 <footer>ProDrive Akademie Niederbayern · Trainerbereich, nur für Ausbilder · Die Inhalte orientieren sich an den einschlägigen Regeln (u. a. DGUV Grundsatz 308-001).</footer>
 
 <script>
-// Je Handbuch: Titel, Untertitel und Flow-URL (Abruf des Inhalts nach Login).
-// Neues Handbuch hinzufügen: hier Eintrag ergänzen + eigenen Flow bauen.
+// Je Handbuch: Titel und Untertitel. Alle vier laufen über denselben Flow
+// (MODULHANDBUCH_URL), der anhand von "modul" im Request-Body die passende
+// Datei aus SharePoint liest (Switch-Aktion auf triggerBody()?['modul']).
 var MODULE = {
   stufe1: {
     titel: 'Modulhandbuch Staplerschein',
-    sub: 'Ausbildung Gabelstaplerfahrer, Stufe 1 · Ablauf, Übungen und Praxisprüfung für Ausbilder',
-    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe1_Abrufen" einsetzen
+    sub: 'Ausbildung Gabelstaplerfahrer, Stufe 1 · Ablauf, Übungen und Praxisprüfung für Ausbilder'
   },
   stufe2_schmalgang: {
     titel: 'Modulhandbuch Stufe 2 — Schmalgangstapler',
-    sub: 'Zusatzausbildung Schmalgangstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
-    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Schmalgang_Abrufen" einsetzen
+    sub: 'Zusatzausbildung Schmalgangstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder'
   },
   stufe2_kommissionierer: {
     titel: 'Modulhandbuch Stufe 2 — Kommissionierstapler',
-    sub: 'Zusatzausbildung Kommissionierstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
-    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Kommissionierer_Abrufen" einsetzen
+    sub: 'Zusatzausbildung Kommissionierstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder'
   },
   stufe2_schubmast: {
     titel: 'Modulhandbuch Stufe 2 — Schubmaststapler',
-    sub: 'Zusatzausbildung Schubmaststapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
-    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Schubmast_Abrufen" einsetzen
+    sub: 'Zusatzausbildung Schubmaststapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder'
   }
 };
+
+// TODO: Flow-URL "Modulhandbuch_Abrufen" einsetzen, sobald der Flow steht.
+var MODULHANDBUCH_URL = '';
 
 var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
 var authBenutzername = '';
@@ -221,15 +221,14 @@ async function doLogin(){
 
 async function ladeHandbuch(){
   var host = document.getElementById('handbuchContent');
-  var m = MODULE[currentModul];
-  if(!m.url){
+  if(!MODULHANDBUCH_URL){
     host.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#5b6577;font-size:14px">Der Abruf-Flow ist noch nicht verbunden (Flow-URL leer). Bitte Flow-URL im Code eintragen.</div>';
     return;
   }
   try{
-    var res = await fetch(m.url, {
+    var res = await fetch(MODULHANDBUCH_URL, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort })
+      body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort, modul: currentModul })
     });
     var data = await res.json();
     if(data && data.inhalt){
