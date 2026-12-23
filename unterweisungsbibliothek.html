@@ -48,7 +48,6 @@ body::before{
 .login-btn:disabled{opacity:.6;cursor:not-allowed}
 .lerr{color:#c0392b;font-size:13px;margin-top:10px;text-align:center;min-height:18px}
 .lhint{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
-.spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
 
 .greeting{text-align:center;padding:24px 24px 16px;border-bottom:1px solid var(--line)}
 .greeting-name{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:4px}
@@ -69,9 +68,6 @@ body::before{
 .lib-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:2px}
 .lib-sub{font-size:12.5px;color:var(--muted)}
 .lib-arrow{font-size:18px;color:var(--muted);flex-shrink:0}
-.no-modules{text-align:center;padding:28px 20px;color:var(--muted);font-size:14px;line-height:1.6}
-.lib-section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:22px 0 4px;padding:0 2px}
-.lib-section-label:first-child{margin-top:0}
 .footer-area{padding:20px 24px 24px}
 .back-btn{
   display:block;width:100%;padding:11px;border:2px solid var(--line);
@@ -81,7 +77,6 @@ body::before{
 .back-btn:hover{border-color:var(--blue);color:var(--blue)}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -91,105 +86,85 @@ body::before{
       <img src="logos/logo_bibliothek.jpg" alt="Unterweisungsbibliothek">
     </div>
     <h1>Unterweisungsbibliothek</h1>
-    <p>Gerätespezifische Sicherheitsunterweisungen mit Wissenscheck und digitalem Nachweis — für registrierte Teilnehmer.</p>
+    <p>Jährliche Unterweisung und Sicherheitsunterweisungen — nur für Trainer.</p>
   </div>
 
-  <div class="card" id="loadingCard">
-    <div class="card-body" style="text-align:center">
-      <span class="spinner" style="border-color:var(--line);border-top-color:var(--blue)"></span>
-      <div class="lhint" style="margin-top:14px">Lade Unterweisungsbibliothek…</div>
+  <div class="card" id="loginCard">
+    <div class="card-body">
+      <p class="card-intro">Bitte mit den Trainer-Zugangsdaten anmelden.</p>
+      <div class="lf">
+        <label>Benutzername</label>
+        <input type="text" id="benutzername" autocomplete="off">
+      </div>
+      <div class="lf">
+        <label>Passwort</label>
+        <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+      <div class="lerr" id="lerr"></div>
     </div>
   </div>
 
   <div class="card" id="libCard" style="display:none">
     <div class="greeting">
       <div class="greeting-name" id="greetName">Willkommen</div>
-      <div class="greeting-sub">Wählen Sie eine Geräteeinweisung</div>
+      <div class="greeting-sub">Unterweisungsbibliothek</div>
     </div>
     <div class="lib-grid" id="libGrid"></div>
     <div class="footer-area">
-      <button class="back-btn" onclick="goBack()">← Zurück zur Startseite</button>
+      <button class="back-btn" onclick="goBack()">← Zurück zum Trainerbereich</button>
     </div>
   </div>
 </div>
 
 <script>
 const BASE = 'https://danieleckmeierausbildung1986.github.io/Ausbildung-Flurf-rderzeuge/';
-const ZUGANGSPRUEFUNG_URL = 'https://default8af25f9034bc4ef4aba22ab6f641d5.01.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/7058b6c8090842748465472db6085773/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=nxepIsGToa5my_-oIW5ZR5c3CQLtufN5DwNvM-qG1G4';
+const TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
 
-// Geräte-Kategorien — neue Kategorien einfach hier ergänzen.
-// Die Modelle je Kategorie stehen zentral in geraetekategorie.html (KATEGORIEN-Objekt).
-const GERAETE = [
-  { key:'frontgabelstapler', titel:'Frontgabelstapler', sub:'Standardgerät Stufe 1', icon:'🏗️', url:'geraetekategorie.html?kategorie=frontgabelstapler' },
-  { key:'schubmaststapler', titel:'Schubmaststapler', sub:'Sondergerät Stufe 2', icon:'📦', url:'geraetekategorie.html?kategorie=schubmaststapler' },
-  { key:'kommissionierstapler', titel:'Kommissionierstapler', sub:'Sondergerät Stufe 2', icon:'🧰', url:'geraetekategorie.html?kategorie=kommissionierstapler' },
-  { key:'schmalgangstapler', titel:'Schmalgangstapler', sub:'Sondergerät Stufe 2', icon:'🏬', url:'geraetekategorie.html?kategorie=schmalgangstapler' }
-];
-
-let currentRegnr = '', currentVorname = '', currentNachname = '', isTrainer = false;
+let authBenutzername = '', authPasswort = '', authName = '';
 
 function goBack(){
-  window.location.href = BASE + 'index.html';
+  window.location.href = BASE + 'trainerbereich.html';
 }
 
-function zeigeFehler(text){
-  document.getElementById('loadingCard').innerHTML =
-    '<div class="card-body" style="text-align:center">' +
-    '<div class="lerr" style="min-height:auto">' + text + '</div>' +
-    '<button class="back-btn" style="margin-top:16px" onclick="goBack()">← Zurück zur Startseite</button>' +
-    '</div>';
-}
+async function doLogin(){
+  const benutzername = document.getElementById('benutzername').value.trim();
+  const passwort = document.getElementById('passwort').value;
+  const errEl = document.getElementById('lerr');
+  const btn = document.getElementById('loginBtn');
+  errEl.textContent = '';
 
-async function pruefeUndZeige(val, vorname, nachname){
+  if(!benutzername || !passwort){ errEl.textContent = 'Bitte Benutzername und Passwort eingeben.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Prüfe…';
   try{
-    const res  = await fetch(ZUGANGSPRUEFUNG_URL, {
+    const res = await fetch(TRAINER_LOGIN_URL, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ registrierungsnummer: val, vorname: vorname, nachname: nachname })
+      body: JSON.stringify({ benutzername: benutzername, passwort: passwort })
     });
     const data = await res.json();
-
     if(data && data.zugang === true){
-      currentRegnr = val; currentVorname = vorname; currentNachname = nachname;
-      sessionStorage.setItem('authRegnr', val);
-      sessionStorage.setItem('authVorname', vorname);
-      sessionStorage.setItem('authNachname', nachname);
+      authBenutzername = benutzername;
+      authPasswort = passwort;
+      authName = data.name || '';
+      sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: authName }));
       showLibrary();
     } else {
-      zeigeFehler(data.grund || 'Registriernummer, Vor- oder Nachname stimmen nicht überein. Bitte Ausbilder kontaktieren.');
+      errEl.textContent = 'Benutzername oder Passwort falsch.';
     }
   }catch(e){
-    zeigeFehler('Verbindungsfehler. Bitte erneut versuchen.');
+    errEl.textContent = 'Verbindungsfehler. Bitte erneut versuchen.';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Anmelden →';
   }
 }
 
 function showLibrary(){
-  document.getElementById('loadingCard').style.display = 'none';
+  document.getElementById('loginCard').style.display = 'none';
   document.getElementById('libCard').style.display = 'block';
-  document.getElementById('greetName').textContent = isTrainer
-    ? ('Hallo, ' + currentVorname + '!')
-    : ('Hallo, ' + currentVorname + ' ' + currentNachname + '!');
+  document.getElementById('greetName').textContent = 'Hallo, ' + authName + '!';
 
-  const grid = document.getElementById('libGrid');
-  if(GERAETE.length === 0){
-    grid.innerHTML = '<div class="no-modules">Aktuell sind noch keine Geräteeinweisungen verfügbar.</div>';
-    return;
-  }
-  const geraeteHtml = GERAETE.map(g => {
-    const sep = g.url.indexOf('?') >= 0 ? '&' : '?';
-    // Trainer haben keine Registriernummer → als Trainer-Vorschau markieren.
-    const param = isTrainer ? 'trainer=1' : ('regnr=' + encodeURIComponent(currentRegnr));
-    return `
-    <a class="lib-card" href="${BASE}${g.url}${sep}${param}">
-      <div class="lib-icon">${g.icon}</div>
-      <div class="lib-info">
-        <div class="lib-title">${g.titel}</div>
-        <div class="lib-sub">${g.sub}</div>
-      </div>
-      <div class="lib-arrow">→</div>
-    </a>`;
-  }).join('');
-
-  const unterweisungHtml = isTrainer ? `
+  document.getElementById('libGrid').innerHTML = `
     <a class="lib-card" href="${BASE}unterweisung_unterschriften.html">
       <div class="lib-icon">📋</div>
       <div class="lib-info">
@@ -197,43 +172,17 @@ function showLibrary(){
         <div class="lib-sub">Unterschriftenliste für die jährliche Unterweisung beim Kunden vor Ort</div>
       </div>
       <div class="lib-arrow">→</div>
-    </a>` : '';
-
-  grid.innerHTML =
-    '<div class="lib-section-label">Stapler-Geräteeinweisungen</div>' +
-    geraeteHtml +
-    (unterweisungHtml ? '<div class="lib-section-label">Unternehmensweite Unterweisung</div>' + unterweisungHtml : '');
+    </a>`;
 }
 
-// Login passiert bereits auf einer vorherigen Seite (z.B. Teilnehmer-Login).
-// Hier nur noch die dort hinterlegten Daten übernehmen — kein eigenes
-// Login-Formular mehr. Fehlen die Daten, zurück zur Anmeldung.
+// ── Automatisch einloggen, falls diese Browser-Sitzung schon einen Trainer-Login gespeichert hat ──
 (function(){
-  // Trainer: als Trainer eingeloggt → keine Teilnehmer-Zugangsprüfung nötig,
-  // Bibliothek direkt anzeigen.
-  let trainerAuth = null;
-  try { trainerAuth = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
-  if(trainerAuth && trainerAuth.name){
-    isTrainer = true;
-    currentVorname = trainerAuth.name;
-    currentNachname = '';
-    currentRegnr = '';
-    showLibrary();
-    return;
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const nr = params.get('regnr');
-  const authRegnr = sessionStorage.getItem('authRegnr');
-  const authVorname = sessionStorage.getItem('authVorname');
-  const authNachname = sessionStorage.getItem('authNachname');
-
-  const nrToUse = (nr && /^\d{4}-\d{3,4}$/.test(nr)) ? nr : authRegnr;
-
-  if(nrToUse === authRegnr && authVorname && authNachname){
-    pruefeUndZeige(authRegnr, authVorname, authNachname);
-  } else {
-    window.location.href = BASE + 'login.html' + (nrToUse ? '?regnr=' + encodeURIComponent(nrToUse) : '');
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('trainerAuth') || 'null'); } catch(e){}
+  if(saved && saved.benutzername && saved.passwort){
+    document.getElementById('benutzername').value = saved.benutzername;
+    document.getElementById('passwort').value = saved.passwort;
+    doLogin();
   }
 })();
 </script>
