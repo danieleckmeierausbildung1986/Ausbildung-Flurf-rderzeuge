@@ -845,7 +845,10 @@ async function startApp(nr, vorname, nachname){
       content.innerHTML = '<div style="max-width:420px"><div style="font-size:40px;margin-bottom:12px">&#x1F512;</div><div style="font-size:18px;font-weight:700;margin-bottom:8px">'+L('Schulung abgeschlossen','Szkolenie zakończone')+'</div><div style="font-size:14px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:20px">'+L('Sie haben die Pr&uuml;fung zu diesem Kurs bereits bestanden. Der Zugriff auf die Schulungsinhalte ist daher nicht mehr m&ouml;glich.','Zdałeś już egzamin z tego kursu. Dostęp do treści szkoleniowych nie jest już możliwy.')+'</div>' + backBtnHtml + '</div>';
       return;
     }
-  } catch(e){}
+  } catch(e){
+    content.innerHTML = '<div style="max-width:420px"><div style="font-size:40px;margin-bottom:12px">&#x1F512;</div><div style="font-size:18px;font-weight:700;margin-bottom:8px">'+L('Zugangspr&uuml;fung fehlgeschlagen','Sprawdzanie dostępu nie powiodło się')+'</div><div style="font-size:14px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:20px">'+L('Verbindungsfehler bei der Zugangspr&uuml;fung. Bitte laden Sie die Seite neu und versuchen Sie es erneut.','Błąd połączenia podczas sprawdzania dostępu. Proszę odświeżyć stronę i spróbować ponownie.')+'</div>' + backBtnHtml + '</div>';
+    return;
+  }
   await ladeVorhandenenFortschritt(nr);
   overlay.style.display = 'none';
   document.getElementById('login').classList.add('hidden');
