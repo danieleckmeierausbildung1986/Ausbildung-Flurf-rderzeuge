@@ -21,7 +21,7 @@
   .badge{display:inline-block;margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:13px;color:#fff}
   .nav-back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);text-decoration:none;white-space:nowrap}
   .nav-back:hover{background:rgba(255,255,255,.14)}
-  main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+  main{max-width:1160px;margin:0 auto;padding:24px 20px 60px}
 
   /* ── Auswahl (kein Modul gewählt) ───────────────────────────── */
   .chooser-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:8px}
@@ -76,6 +76,17 @@
   .fields div{border-bottom:1px solid var(--ink);padding:18px 0 2px;font-size:13px;color:var(--muted)}
   .print-btn{background:var(--safety);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:15px}
   footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+  /* Ab 980px wird die Modulübersicht zur feststehenden Seitenleiste;
+     darunter bleibt sie wie bisher ein normaler Block oben auf der Seite. */
+  #mainCard{display:none}
+  #mainCard.shown{display:block}
+  @media (min-width:980px){
+    #mainCard.shown{display:grid;grid-template-columns:260px 1fr;align-items:start;gap:24px}
+    #mainCard > nav.toc{grid-column:1;grid-row:1/-1;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+    #mainCard > nav.toc ol{grid-template-columns:1fr}
+    #mainCard > section.card{grid-column:2}
+    #mainCard > .content-loading{grid-column:1/-1}
+  }
   @media (max-width:720px){.grid2,.fields{grid-template-columns:1fr} header.top h1{font-size:24px} .meta{margin-left:0}}
   @media print{
     body{background:#fff;font-size:12pt}
@@ -95,7 +106,7 @@
       <p id="pageSub">Ablauf, Übungen und Praxisprüfung je Kurs — zum Nachschlagen während der Schulung</p>
       <span class="badge">Inhalte orientieren sich an DGUV Grundsatz 308-001</span>
     </div>
-    <a class="nav-back" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
+    <a class="nav-back" id="navBack" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
   </div>
 </header>
 
@@ -122,7 +133,7 @@
     </div>
   </div>
 
-  <div id="mainCard" style="display:none">
+  <div id="mainCard">
     <div id="handbuchContent" class="content-loading">Lade Handbuch …</div>
   </div>
 
@@ -193,7 +204,7 @@ async function doLogin(){
       authPasswort = passwort;
       sessionStorage.setItem('trainerAuth', JSON.stringify({ benutzername: benutzername, passwort: passwort, name: data.name || '' }));
       document.getElementById('loginWrap').style.display = 'none';
-      document.getElementById('mainCard').style.display = 'block';
+      document.getElementById('mainCard').classList.add('shown');
       ladeHandbuch();
     } else {
       errEl.textContent = 'Benutzername oder Passwort falsch.';
@@ -249,6 +260,9 @@ async function ladeHandbuch(){
     document.getElementById('pageTitle').textContent = MODULE[modul].titel;
     document.getElementById('pageSub').textContent = MODULE[modul].sub;
     document.getElementById('loginWrap').style.display = 'block';
+    var navBack = document.getElementById('navBack');
+    navBack.href = 'modulhandbuch.html';
+    navBack.textContent = '← Zurück zur Modulübersicht';
   } else {
     initChooser();
   }
