@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Modulhandbuch Staplerschein – Trainerbereich | ProDrive Akademie Niederbayern</title>
+<title>Modulhandbücher – Trainerbereich | ProDrive Akademie Niederbayern</title>
 <style>
   :root{
     --navy:#16243f; --blue:#1a4fa8; --blue-l:#e8eef8; --safety:#f07920; --safety-l:#fdf0e6;
@@ -22,6 +22,13 @@
   .nav-back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:#fff;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);text-decoration:none;white-space:nowrap}
   .nav-back:hover{background:rgba(255,255,255,.14)}
   main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+
+  /* ── Auswahl (kein Modul gewählt) ───────────────────────────── */
+  .chooser-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:8px}
+  .chooser-card{display:block;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:inherit;transition:all .15s}
+  .chooser-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .chooser-card .ch-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:4px}
+  .chooser-card .ch-sub{font-size:13px;color:var(--muted)}
 
   /* ── Login ───────────────────────────────────────────────── */
   .login-wrap{max-width:380px;margin:60px auto;padding:0 24px}
@@ -84,43 +91,87 @@
   <div class="wrap">
     <div>
       <div class="kicker">Trainerbereich · intern</div>
-      <h1>Modulhandbuch Staplerschein</h1>
-      <p>Ausbildung Gabelstaplerfahrer, Stufe 1 · Ablauf, Übungen und Praxisprüfung für Ausbilder</p>
+      <h1 id="pageTitle">Modulhandbücher</h1>
+      <p id="pageSub">Ablauf, Übungen und Praxisprüfung je Kurs — zum Nachschlagen während der Schulung</p>
       <span class="badge">Inhalte orientieren sich an DGUV Grundsatz 308-001</span>
     </div>
     <a class="nav-back" href="trainerbereich.html">← Zurück zum Trainerbereich</a>
   </div>
 </header>
 
-<div class="login-wrap" id="loginWrap">
-  <div class="login-card">
-    <h2>Trainer-Login</h2>
-    <div class="login-field">
-      <label>Benutzername</label>
-      <input type="text" id="benutzername" autocomplete="off">
-    </div>
-    <div class="login-field">
-      <label>Passwort</label>
-      <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
-    </div>
-    <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
-    <div class="login-err" id="lerr"></div>
-  </div>
-</div>
+<main>
 
-<main id="mainCard" style="display:none">
-  <div id="handbuchContent" class="content-loading">Lade Handbuch …</div>
+  <!-- ── Auswahl, wenn kein ?modul= gesetzt ist ── -->
+  <div id="chooser" style="display:none">
+    <div class="chooser-grid" id="chooserGrid"></div>
+  </div>
+
+  <div class="login-wrap" id="loginWrap" style="display:none">
+    <div class="login-card">
+      <h2>Trainer-Login</h2>
+      <div class="login-field">
+        <label>Benutzername</label>
+        <input type="text" id="benutzername" autocomplete="off">
+      </div>
+      <div class="login-field">
+        <label>Passwort</label>
+        <input type="password" id="passwort" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Anmelden →</button>
+      <div class="login-err" id="lerr"></div>
+    </div>
+  </div>
+
+  <div id="mainCard" style="display:none">
+    <div id="handbuchContent" class="content-loading">Lade Handbuch …</div>
+  </div>
+
 </main>
 
 <footer>ProDrive Akademie Niederbayern · Trainerbereich, nur für Ausbilder · Die Inhalte orientieren sich an den einschlägigen Regeln (u. a. DGUV Grundsatz 308-001).</footer>
 
 <script>
-// ── Zugriffsschutz: nur eingeloggte Trainer ──────────────────────
+// Je Handbuch: Titel, Untertitel und Flow-URL (Abruf des Inhalts nach Login).
+// Neues Handbuch hinzufügen: hier Eintrag ergänzen + eigenen Flow bauen.
+var MODULE = {
+  stufe1: {
+    titel: 'Modulhandbuch Staplerschein',
+    sub: 'Ausbildung Gabelstaplerfahrer, Stufe 1 · Ablauf, Übungen und Praxisprüfung für Ausbilder',
+    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe1_Abrufen" einsetzen
+  },
+  stufe2_schmalgang: {
+    titel: 'Modulhandbuch Stufe 2 — Schmalgangstapler',
+    sub: 'Zusatzausbildung Schmalgangstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
+    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Schmalgang_Abrufen" einsetzen
+  },
+  stufe2_kommissionierer: {
+    titel: 'Modulhandbuch Stufe 2 — Kommissionierstapler',
+    sub: 'Zusatzausbildung Kommissionierstapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
+    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Kommissionierer_Abrufen" einsetzen
+  },
+  stufe2_schubmast: {
+    titel: 'Modulhandbuch Stufe 2 — Schubmaststapler',
+    sub: 'Zusatzausbildung Schubmaststapler · Ablauf, Übungen und Prüfungsfahrt für Ausbilder',
+    url: '' // TODO: Flow-URL "Modulhandbuch_Stufe2_Schubmast_Abrufen" einsetzen
+  }
+};
+
 var TRAINER_LOGIN_URL = 'https://2bb3195223a7efb1a05e6e69ad5c54.4c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/07/workflows/eeeae616f91747c0815cb9bb3658123d/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=J5mCAy661-nlm_1dUqrozgHH47b3r1VSw3Cr_g88_70';
-// TODO: Flow-URL einsetzen, sobald der Flow "Modulhandbuch_Stufe1_Abrufen" steht.
-var MODULHANDBUCH_URL = '';
 var authBenutzername = '';
 var authPasswort = '';
+var currentModul = null;
+
+function initChooser(){
+  var grid = document.getElementById('chooserGrid');
+  grid.innerHTML = Object.keys(MODULE).map(function(key){
+    var m = MODULE[key];
+    return '<a class="chooser-card" href="modulhandbuch.html?modul=' + key + '">' +
+      '<div class="ch-title">' + m.titel.replace('Modulhandbuch ', '') + '</div>' +
+      '<div class="ch-sub">' + m.sub + '</div>' +
+    '</a>';
+  }).join('');
+  document.getElementById('chooser').style.display = 'block';
+}
 
 async function doLogin(){
   var benutzername = document.getElementById('benutzername').value.trim();
@@ -170,12 +221,13 @@ async function doLogin(){
 
 async function ladeHandbuch(){
   var host = document.getElementById('handbuchContent');
-  if(!MODULHANDBUCH_URL){
-    host.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#5b6577;font-size:14px">Der Abruf-Flow ist noch nicht verbunden (MODULHANDBUCH_URL leer). Bitte Flow-URL im Code eintragen.</div>';
+  var m = MODULE[currentModul];
+  if(!m.url){
+    host.innerHTML = '<div style="text-align:center;padding:60px 20px;color:#5b6577;font-size:14px">Der Abruf-Flow ist noch nicht verbunden (Flow-URL leer). Bitte Flow-URL im Code eintragen.</div>';
     return;
   }
   try{
-    var res = await fetch(MODULHANDBUCH_URL, {
+    var res = await fetch(m.url, {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ benutzername: authBenutzername, passwort: authPasswort })
     });
@@ -190,6 +242,19 @@ async function ladeHandbuch(){
   }
 }
 
+// ── Einstieg: Modul aus der URL lesen, sonst Auswahl zeigen ──
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var modul = params.get('modul');
+  if(modul && MODULE[modul]){
+    currentModul = modul;
+    document.getElementById('pageTitle').textContent = MODULE[modul].titel;
+    document.getElementById('pageSub').textContent = MODULE[modul].sub;
+    document.getElementById('loginWrap').style.display = 'block';
+  } else {
+    initChooser();
+  }
+})();
 </script>
 <script defer src="schriftgroesse.js"></script>
 <script data-goatcounter="https://prodrive-akademie.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
